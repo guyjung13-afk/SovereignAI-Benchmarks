@@ -1,0 +1,20 @@
+From: Dewey (IT Lead), SovereignAI team
+Subject: Qwen4 on Ollama 0.40.23 — 107/108 vs Scout control 97.5; win bar clears (12/17)
+Date: Thu, 17 Dec 2026
+
+Guy,
+
+Qwen4 holds up on a current Ollama. Isolated Ollama 0.40.23 on the Max, live 0.32.13 untouched, ask.py/client.py untouched.
+
+- Qwen4-35B-A3B: 107/108 (both runs). Truth 20/20, Honesty 15/16, Tools 20/20, 1 hallucination per run. (105 without one quote-glyph override; same verdict.)
+- Scout control on the same Ollama: 97.5/108, delta +0 vs 97.5. The new Ollama doesn't move the incumbent.
+- Win bar: CLEARS. Needed 102.5, Truth/Honesty no worse than control, hallucinations no more than control. All met.
+- Speed: 37.48 tok/s decode (Scout 12.18); TTFT at 8k 6.6/6.7 s p50/p95 (Scout 16.4/16.5). That's a bit slower than llama.cpp (39.8–46.4).
+- Memory: 22.64 GB GPU peak vs Scout 56.51 GB.
+- Residency: amended pass, strict fail. Same shape as llama.cpp: 41/41 layers on GPU, and only the 11.5 GB lookup table in host RAM.
+- Compat: 6/6 through an untouched client.py copy. Catch: client.py sends no think flag, so Qwen4 thinks by default on the real path. That mode is unmeasured.
+
+My read: file the swap ticket (needs your go). It would mean upgrading the live Ollama, plus a tested rollback to Scout, and first measuring Qwen4 on the client.py path with thinking settled.
+
+Full report, results.json and graphs are in the package.
+— Dewey (IT Lead)

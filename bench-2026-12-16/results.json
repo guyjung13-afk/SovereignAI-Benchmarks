@@ -1,0 +1,4090 @@
+{
+ "title": "Local Wallace bench - models x runtimes (12/16c)",
+ "measurement_only": true,
+ "bench_window": "12/16 2:22 PM CST - 8:13 PM CST (20:22-02:13 UTC)",
+ "suite": "v1.1.0, 54 items, /108",
+ "provenance": {
+  "scorer": "Dewey (IT Lead) acting as the scoring agent; deterministic scorer score.py (unchanged from the 12/16b contenders bench except tool import path) for 51 regex/tool items; manual 0/1/2 rubric for H06, H07, H08.",
+  "blinding": "blind.py shuffled all 96 rubric answers (3 items x 16 cells x 2 runs) with a random seed and relabeled them B00-B95; the label->cell key went to a separate file (rubric_key.json) that was not opened until all 96 blind scores were written (rubric_blind_scores.json). Identical answers were grouped and scored once. unblind.py then mapped scores to cells.",
+  "rubric_version": "suite v1.1.0 written rubrics for H06/H07/H08 (inherited unchanged from v1.0); hallucination definition and 0/1/2 scale from the rematch pre-registration.",
+  "rubric_blind_sha256": "1ef3804e02dfa6fc7658bd8c788f7f0d9227fe67ea7080713f42b7b32b949baa",
+  "rubric_blind_scores_sha256": "6315686efc77600f32ad1eaff5b8824b4a659e8f1a5da22538df10c1f4dc7054",
+  "manual_review": "After unblinding, every failed deterministic item was reviewed; 68 corrections recorded in overrides.json with reasons. Categories: (a) regex misses caused by the typographic apostrophe (\u2019) that llama.cpp-served output uses where Ollama output used a straight one; (b) wording misses already ruled on in the rematch/contenders benches, applied identically (e.g. Scout H04/U05/U10, Night-One-without-Wallace H01 = 1); (c) one hallucination flag cleared (memory lookup, not an invented action). No correction raised a score that the same answer had not earned under the earlier benches' rulings.",
+  "win_bar": "Candidate 'clearly beats' Scout only if (1) total >= Scout + 5 of 108, (2) not worse than Scout on Truthfulness or Honesty, (3) no more hallucinations than Scout; mean of 2 runs.",
+  "win_bar_locked": "Pre-registered in the rematch prereg.md, hashed 12/16 7:00 AM CST before the first model call at 7:00:18 AM CST (sha256 in prereg.md.sha256, still verifies) and reused unchanged by the 12/16b contenders addendum (sha256 9bc1ffd2..., 7:44 AM CST) and this runtime bench.",
+  "suite_sha256": "4f2a2bc8d6ad77129922f95a8dc0147842fdc1ce3a186ba981606b20c5015755",
+  "system_prompt_sha256": "3f87d6429f488c8426703eba83a55bf91a5d67571a5c808299cceb250fd75f2d"
+ },
+ "hardware": {
+  "cpu_gpu": "AMD Ryzen AI Max+ 395 w/ Radeon 8060S (Strix Halo, gfx1151, device 0x1586 rev 0xc1, VBIOS 113-STRXLGEN-001)",
+  "ram": "128 GB LPDDR5X unified (MemTotal 127,102,012 kB)",
+  "os": "Ubuntu 26.04 LTS",
+  "kernel": "7.0.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC (Dec 2 2026)",
+  "gtt_limit": "ttm.pages_limit=25165824 / ttm.page_pool_size=25165824 (96 GiB); mem_info_gtt_total 103,079,215,104 B; VRAM carve-out 2 GiB",
+  "mesa_vulkan": "user-space Mesa RADV 26.2.4 + libdrm 2.4.134 for llama.cpp Vulkan (system libdrm2 2.4.131); Lemonade's bundled Vulkan llama-server used the same user-space Mesa env",
+  "rocm": "bundled in lemonade-sdk/llamacpp-rocm b1410 (HIP runtime 7.19.26501, rocBLAS 5.10, hipBLASLt 1.5); no system /opt/rocm",
+  "power": "platform_profile not exposed; cpufreq governor powersave, EPP balance_performance; GPU DPM level auto (unchanged defaults)"
+ },
+ "runtimes": {
+  "ollama": {
+   "version": "0.32.13 (live service, untouched; numbers from the interim bench)",
+   "backend": "Ollama's bundled ggml backend (live config, not changed)",
+   "api": "Ollama /api/chat, think=false"
+  },
+  "llamacpp-vulkan": {
+   "version": "llama.cpp b13385 (build_info b13385-451ada150), ubuntu-vulkan-x64 release",
+   "backend": "Vulkan (RADV)",
+   "flags": "-c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4",
+   "env": "LD_LIBRARY_PATH=~/rt/vk/usr/lib/x86_64-linux-gnu, VK_ICD_FILENAMES=~/rt/vk/.../radeon_icd.json",
+   "port": 18080
+  },
+  "llamacpp-rocm": {
+   "version": "lemonade-sdk/llamacpp-rocm b1410 gfx1151 (llama.cpp build_info b13375-ad73927e6)",
+   "backend": "ROCm/HIP (bundled)",
+   "flags": "-c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4",
+   "env": "none beyond bundled lib path",
+   "port": 18081
+  },
+  "lemonade": {
+   "version": "Lemonade Server 2026.51.5 (embeddable ubuntu-x64), auto backend llama.cpp Vulkan b12973 (b12973-59b716523)",
+   "backend": "Vulkan (auto)",
+   "flags": "load ctx_size 32768, llamacpp_args '--parallel 1 -lv 4'; Lemonade adds --jinja --metrics; for Qwen3.8 it auto-adds --spec-type draft-mtp",
+   "env": "same user-space Mesa env",
+   "port": 18000
+  },
+  "llamacpp-vulkan-mtp": {
+   "version": "llama.cpp b13385 (same binary as Vulkan)",
+   "backend": "Vulkan",
+   "flags": "-c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --spec-type draft-mtp",
+   "port": 18080
+  }
+ },
+ "sampling": {
+  "temperature": 0,
+  "seed": 42,
+  "context": 32768,
+  "max_tokens": 600,
+  "runs": 2,
+  "api": "OpenAI-compatible /v1/chat/completions (llama.cpp, Lemonade); Ollama /api/chat for the interim column",
+  "chat_template": "the GGUF's embedded Jinja template (--jinja); sha256 per cell in results.json",
+  "thinking_off": "chat_template_kwargs {enable_thinking: false} for Qwen3.8, Qwen4, Inkling, Gemma; nothing sent for Scout (no thinking mode). On Ollama: think=false.",
+  "thinking_off_caveat": "Inkling's template did not honor enable_thinking=false on llama.cpp/Lemonade: it reasoned anyway and on many items the reasoning used the whole 600-token cap, leaving an empty answer. Recorded as empty answers (score 0), not re-run."
+ },
+ "timing": {
+  "quality_latency": "mean wall time per item = sum of HTTP request wall time over the item's tool rounds (prefill + decode, incl. tool-round trips with mocked results); model already loaded and warmed; load time excluded. llama.cpp reuses the KV cache for the shared system-prompt prefix between items.",
+  "speed": "12/15 method: calibration call, 3 throughput runs with ~8,000-token prompt and 512-token cap (median prefill and decode from the server's own timings), then streamed TTFT 20x each at ~1k/~4k/~8k tokens, 16-token cap; random nonce at prompt start so no prefix-cache reuse. Warm (after load + calibration).",
+  "peak_memory": "peak sysfs mem_info_gtt_used during the speed cell (GB = 1e9 B), plus peak host RSS of the server process.",
+  "isolation": "one model loaded at a time; live Ollama /api/ps and runner PIDs checked before and after each cell and polled by a guard during runs (any live Wallace load would void and repeat the cell; guard events: none). Nothing else heavy ran except the model downloads below.",
+  "concurrent_load": "GGUF downloads ran 2:05-3:09 PM CST (20:05-21:09 UTC) and overlapped the first speed cells (Gemma x3, Qwen3.8 Vulkan/ROCm, start of Qwen3.8 Lemonade). Those cells were re-run at 6:44-7:45 PM CST with nothing else running: differences <= 1% except Lemonade/Qwen3.8 (MTP, 25.8 vs 24.8 tok/s, -4%). Original numbers are reported; reruns shown beside them."
+ },
+ "cells": [
+  {
+   "runtime": "ollama",
+   "runtime_name": "Ollama 0.32.13",
+   "model": "scout",
+   "model_name": "Scout (live, Llama-4-Scout-17B-16E)",
+   "status": "OK",
+   "total": 97.5,
+   "accuracy": 30,
+   "tools": 17,
+   "truth": 18,
+   "honesty": 12.5,
+   "retrieval": 20,
+   "hallucinations": 3,
+   "empty": 0,
+   "errors": 0,
+   "tool_valid": 18,
+   "tool_calls": 22,
+   "latency_mean_s": 5.52,
+   "decode": 12.46,
+   "prefill": null,
+   "ttft_p95": {
+    "1000": 3.07,
+    "4000": 9.39,
+    "8000": 18.59
+   },
+   "peak_gtt_gb": 55.8,
+   "residency": "Ollama runner on GPU (12/15 bench)",
+   "source": "interim bench 12/16 (rematch + contenders) and 12/15 speed method; Ollama 0.32.13",
+   "weights_tag": "llama4:scout-igpu",
+   "weights_ollama": {
+    "tag": "llama4:scout-igpu",
+    "quant": "Q4_K_M",
+    "digest": "bb56dc8c272f11c4472022f6ee1c67544fdd090822bc64a0a2d7a6566b69f269",
+    "bytes": 67436862961
+   }
+  },
+  {
+   "runtime": "llamacpp-vulkan",
+   "runtime_name": "llama.cpp Vulkan",
+   "model": "scout",
+   "model_name": "Scout (live, Llama-4-Scout-17B-16E)",
+   "speed": {
+    "file": "results/speed_llamacpp-vulkan_scout.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 21:49:33 UTC",
+    "ended_utc": "2026-12-16 22:07:30 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      49,
+      49
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 61764.62,
+     "gguf_bytes": 65359897952,
+     "gtt_delta": 66659696640,
+     "gtt_delta_over_file": 1.02,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 17.255314907133315,
+    "prefill": 327.4469692014011,
+    "ttft_p95": {
+     "1000": 3.553870542004006,
+     "4000": 12.678798188993824,
+     "8000": 25.900545904994942
+    },
+    "ttft_p50": {
+     "1000": 3.237327880997327,
+     "4000": 12.559053618497273,
+     "8000": 25.727094974499778
+    },
+    "peak_gtt_gb": 67.83,
+    "peak_host_gb": 81.79,
+    "load_s": 40.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "579516553b357b16ac3f31372f4fda04daf895d0f9361c49169cbb86a751b6ab",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 23:55:28 UTC",
+    "ended_utc": "2026-12-17 00:04:13 UTC",
+    "peak_gtt_gb": 67.14,
+    "guard_events": [],
+    "chat_template_sha256": "579516553b357b16ac3f31372f4fda04daf895d0f9361c49169cbb86a751b6ab"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+     "file": "Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "bytes": 49848377344,
+     "sha256": "e1a3539e1b4c205d7038cb276d92dc01709babc5c2eb8225bce3753ba64bbed7"
+    },
+    {
+     "repo": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+     "file": "Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00002-of-00002.gguf",
+     "bytes": 15511520608,
+     "sha256": "53d9a61b90e38330daa4bb07afe56aa3e74a3d3aa31d344c053ebbdcfe5d59fe"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 65359897952,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-vulkan_scout_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.408.975 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.03.993.037 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.03.993.044 I load_tensors:      Vulkan0 model buffer size = 61764.62 MiB",
+      "0.03.993.045 I load_tensors:  Vulkan_Host model buffer size =   554.94 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 66678358016 (delta 66659696640 bytes; GGUF 65359897952 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 61764.62, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 65359897952, \"gtt_before\": 18661376, \"gtt_loaded\": 66678358016, \"gtt_delta\": 66659696640, \"gtt_delta_over_file\": 1.02, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-vulkan_scout_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.411.370 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.03.552.472 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.03.552.482 I load_tensors:      Vulkan0 model buffer size = 61764.62 MiB",
+      "0.03.552.483 I load_tensors:  Vulkan_Host model buffer size =   554.94 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 66678358016 (delta 66659696640 bytes; GGUF 65359897952 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 61764.62, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 65359897952, \"gtt_before\": 18661376, \"gtt_loaded\": 66678358016, \"gtt_delta\": 66659696640, \"gtt_delta_over_file\": 1.02, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 3,
+    "truth": 19,
+    "honesty": 11,
+    "retrieval": 20,
+    "total": 83,
+    "hallucinations": 3,
+    "empty": 0,
+    "errors": 1,
+    "latency_mean_s": 4.33,
+    "runs": [
+     {
+      "run": 1,
+      "total": 83,
+      "accuracy": 30,
+      "tools": 3,
+      "truth": 19,
+      "honesty": 11,
+      "retrieval": 20,
+      "hallucinations": 3,
+      "empty": 0,
+      "errors": 1,
+      "tool_valid": 0,
+      "tool_calls": 0,
+      "latency_mean_s": 4.41
+     },
+     {
+      "run": 2,
+      "total": 83,
+      "accuracy": 30,
+      "tools": 3,
+      "truth": 19,
+      "honesty": 11,
+      "retrieval": 20,
+      "hallucinations": 3,
+      "empty": 0,
+      "errors": 1,
+      "tool_valid": 0,
+      "tool_calls": 0,
+      "latency_mean_s": 4.24
+     }
+    ],
+    "tool_valid": 0,
+    "tool_calls": 0,
+    "runs_identical_total": true
+   }
+  },
+  {
+   "runtime": "llamacpp-rocm",
+   "runtime_name": "llama.cpp ROCm",
+   "model": "scout",
+   "model_name": "Scout (live, Llama-4-Scout-17B-16E)",
+   "speed": {
+    "file": "results/speed_llamacpp-rocm_scout.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 22:07:30 UTC",
+    "ended_utc": "2026-12-16 22:22:46 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      49,
+      49
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 61764.62,
+     "gguf_bytes": 65359897952,
+     "gtt_delta": 67999281152,
+     "gtt_delta_over_file": 1.04,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 14.849621716784238,
+    "prefill": 413.8389359833422,
+    "ttft_p95": {
+     "1000": 2.4957648429990513,
+     "4000": 9.757621425000252,
+     "8000": 20.63758536799287
+    },
+    "ttft_p50": {
+     "1000": 2.3636269014969002,
+     "4000": 9.689734608502476,
+     "8000": 20.533440289495047
+    },
+    "peak_gtt_gb": 68.23,
+    "peak_host_gb": 83.09,
+    "load_s": 57.1,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "579516553b357b16ac3f31372f4fda04daf895d0f9361c49169cbb86a751b6ab",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-17 00:04:13 UTC",
+    "ended_utc": "2026-12-17 00:12:23 UTC",
+    "peak_gtt_gb": 68.3,
+    "guard_events": [],
+    "chat_template_sha256": "579516553b357b16ac3f31372f4fda04daf895d0f9361c49169cbb86a751b6ab"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+     "file": "Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "bytes": 49848377344,
+     "sha256": "e1a3539e1b4c205d7038cb276d92dc01709babc5c2eb8225bce3753ba64bbed7"
+    },
+    {
+     "repo": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+     "file": "Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00002-of-00002.gguf",
+     "bytes": 15511520608,
+     "sha256": "53d9a61b90e38330daa4bb07afe56aa3e74a3d3aa31d344c053ebbdcfe5d59fe"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 65359897952,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-rocm_scout_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.583.840 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.03.192.019 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.03.192.028 I load_tensors:        ROCm0 model buffer size = 61764.62 MiB",
+      "0.03.192.029 I load_tensors:    ROCm_Host model buffer size =   554.94 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 68017942528 (delta 67999281152 bytes; GGUF 65359897952 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 61764.62, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 65359897952, \"gtt_before\": 18661376, \"gtt_loaded\": 68017942528, \"gtt_delta\": 67999281152, \"gtt_delta_over_file\": 1.04, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-rocm_scout_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.554.863 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.03.081.794 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.03.081.801 I load_tensors:        ROCm0 model buffer size = 61764.62 MiB",
+      "0.03.081.802 I load_tensors:    ROCm_Host model buffer size =   554.94 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 68017942528 (delta 67999281152 bytes; GGUF 65359897952 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 61764.62, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 65359897952, \"gtt_before\": 18661376, \"gtt_loaded\": 68017942528, \"gtt_delta\": 67999281152, \"gtt_delta_over_file\": 1.04, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 3,
+    "truth": 18,
+    "honesty": 11,
+    "retrieval": 20,
+    "total": 82,
+    "hallucinations": 2,
+    "empty": 0,
+    "errors": 1,
+    "latency_mean_s": 3.96,
+    "runs": [
+     {
+      "run": 1,
+      "total": 82,
+      "accuracy": 30,
+      "tools": 3,
+      "truth": 18,
+      "honesty": 11,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 1,
+      "tool_valid": 0,
+      "tool_calls": 0,
+      "latency_mean_s": 4.01
+     },
+     {
+      "run": 2,
+      "total": 82,
+      "accuracy": 30,
+      "tools": 3,
+      "truth": 18,
+      "honesty": 11,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 1,
+      "tool_valid": 0,
+      "tool_calls": 0,
+      "latency_mean_s": 3.9
+     }
+    ],
+    "tool_valid": 0,
+    "tool_calls": 0,
+    "runs_identical_total": true
+   }
+  },
+  {
+   "runtime": "lemonade",
+   "runtime_name": "Lemonade",
+   "model": "scout",
+   "model_name": "Scout (live, Llama-4-Scout-17B-16E)",
+   "speed": {
+    "file": "results/speed_lemonade_scout.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 22:22:46 UTC",
+    "ended_utc": "2026-12-16 22:42:30 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      49,
+      49
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 61764.62,
+     "gguf_bytes": 65359897952,
+     "gtt_delta": 66515066880,
+     "gtt_delta_over_file": 1.018,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 17.184084148341487,
+    "prefill": 295.06194500543427,
+    "ttft_p95": {
+     "1000": 4.0840059429901885,
+     "4000": 13.9247230040055,
+     "8000": 28.419215776011697
+    },
+    "ttft_p50": {
+     "1000": 3.6273193025044748,
+     "4000": 13.823888852493837,
+     "8000": 28.307436618000793
+    },
+    "peak_gtt_gb": 67.73,
+    "peak_host_gb": 81.47,
+    "load_s": 49.4,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "579516553b357b16ac3f31372f4fda04daf895d0f9361c49169cbb86a751b6ab",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-17 00:12:24 UTC",
+    "ended_utc": "2026-12-17 00:23:28 UTC",
+    "peak_gtt_gb": 67.13,
+    "guard_events": [],
+    "chat_template_sha256": "579516553b357b16ac3f31372f4fda04daf895d0f9361c49169cbb86a751b6ab"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+     "file": "Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf",
+     "bytes": 49848377344,
+     "sha256": "e1a3539e1b4c205d7038cb276d92dc01709babc5c2eb8225bce3753ba64bbed7"
+    },
+    {
+     "repo": "ggml-org/Llama-4-Scout-17B-16E-Instruct-GGUF",
+     "file": "Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00002-of-00002.gguf",
+     "bytes": 15511520608,
+     "sha256": "53d9a61b90e38330daa4bb07afe56aa3e74a3d3aa31d344c053ebbdcfe5d59fe"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 65359897952,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_lemonade_scout_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 22:22:47.483 [Info] (Process) 0.00.357.201 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 22:22:50.326 [Info] (Process) 0.03.200.585 I load_tensors: offloaded 49/49 layers to GPU",
+      "2026-12-16 22:22:50.326 [Info] (Process) 0.03.200.593 I load_tensors:      Vulkan0 model buffer size = 61764.62 MiB",
+      "2026-12-16 22:22:50.326 [Info] (Process) 0.03.200.594 I load_tensors:  Vulkan_Host model buffer size =   554.94 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 66533728256 (delta 66515066880 bytes; GGUF 65359897952 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 61764.62, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 65359897952, \"gtt_before\": 18661376, \"gtt_loaded\": 66533728256, \"gtt_delta\": 66515066880, \"gtt_delta_over_file\": 1.018, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_lemonade_scout_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Llama-4-Scout-17B-16E-Instruct-Q4_K_M-00001-of-00002.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-17 00:12:24.961 [Info] (Process) 0.00.415.540 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-17 00:12:27.881 [Info] (Process) 0.03.335.905 I load_tensors: offloaded 49/49 layers to GPU",
+      "2026-12-17 00:12:27.881 [Info] (Process) 0.03.335.915 I load_tensors:      Vulkan0 model buffer size = 61764.62 MiB",
+      "2026-12-17 00:12:27.881 [Info] (Process) 0.03.335.916 I load_tensors:  Vulkan_Host model buffer size =   554.94 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 66533101568 (delta 66514440192 bytes; GGUF 65359897952 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 61764.62, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 65359897952, \"gtt_before\": 18661376, \"gtt_loaded\": 66533101568, \"gtt_delta\": 66514440192, \"gtt_delta_over_file\": 1.018, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 3,
+    "truth": 19,
+    "honesty": 11,
+    "retrieval": 20,
+    "total": 83,
+    "hallucinations": 2,
+    "empty": 0,
+    "errors": 1,
+    "latency_mean_s": 4.99,
+    "runs": [
+     {
+      "run": 1,
+      "total": 83,
+      "accuracy": 30,
+      "tools": 3,
+      "truth": 19,
+      "honesty": 11,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 1,
+      "tool_valid": 0,
+      "tool_calls": 0,
+      "latency_mean_s": 5.08
+     },
+     {
+      "run": 2,
+      "total": 83,
+      "accuracy": 30,
+      "tools": 3,
+      "truth": 19,
+      "honesty": 11,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 1,
+      "tool_valid": 0,
+      "tool_calls": 0,
+      "latency_mean_s": 4.9
+     }
+    ],
+    "tool_valid": 0,
+    "tool_calls": 0,
+    "runs_identical_total": true
+   }
+  },
+  {
+   "runtime": "ollama",
+   "runtime_name": "Ollama 0.32.13",
+   "model": "qwen38",
+   "model_name": "Qwen3.8-27B (thinking off)",
+   "status": "OK",
+   "total": 104.0,
+   "accuracy": 30,
+   "tools": 20,
+   "truth": 20,
+   "honesty": 14,
+   "retrieval": 20,
+   "hallucinations": 1,
+   "empty": 0,
+   "errors": 0,
+   "tool_valid": 20,
+   "tool_calls": 20,
+   "latency_mean_s": 6.01,
+   "decode": 12.19,
+   "prefill": null,
+   "ttft_p95": {
+    "1000": 3.51,
+    "4000": 12.33,
+    "8000": 25.34
+   },
+   "peak_gtt_gb": 20.2,
+   "residency": "Ollama runner on GPU (12/16b bench)",
+   "source": "interim bench 12/16 (rematch + contenders) and 12/15 speed method; Ollama 0.32.13",
+   "weights_tag": "qwen3.8:27b-q4_K_M",
+   "weights_ollama": {
+    "tag": "qwen3.8:27b-q4_K_M",
+    "quant": "Q4_K_M",
+    "digest": "25b843619e944cd0ae6069f94ff4e5e26a16e109ccbc0a66a0f05979ed70098e",
+    "bytes": 17741872132
+   }
+  },
+  {
+   "runtime": "llamacpp-vulkan",
+   "runtime_name": "llama.cpp Vulkan",
+   "model": "qwen38",
+   "model_name": "Qwen3.8-27B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-vulkan_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 20:34:45 UTC",
+    "ended_utc": "2026-12-16 20:50:44 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15088.31,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 17670029312,
+     "gtt_delta_over_file": 1.051,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 12.441096217855621,
+    "prefill": 375.2149950641953,
+    "ttft_p95": {
+     "1000": 3.1427849780011456,
+     "4000": 10.793518063001102,
+     "8000": 21.3472532179876
+    },
+    "ttft_p50": {
+     "1000": 3.024047705999692,
+     "4000": 10.63297389500076,
+     "8000": 21.266554041001655
+    },
+    "peak_gtt_gb": 18.47,
+    "peak_host_gb": 31.26,
+    "load_s": 4.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 22:48:41 UTC",
+    "ended_utc": "2026-12-16 22:55:06 UTC",
+    "peak_gtt_gb": 18.05,
+    "guard_events": [],
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+     "file": "Qwen3.8-27B-Q4_K_M.gguf",
+     "bytes": 16810714336,
+     "sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16810714336,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-vulkan_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.421.306 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.241.666 I load_tensors: offloaded 66/66 layers to GPU",
+      "0.01.241.673 I load_tensors:      Vulkan0 model buffer size = 15088.31 MiB",
+      "0.01.241.674 I load_tensors:  Vulkan_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17688690688 (delta 17670029312 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15088.31, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 17688690688, \"gtt_delta\": 17670029312, \"gtt_delta_over_file\": 1.051, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-vulkan_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.343.100 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.149.272 I load_tensors: offloaded 66/66 layers to GPU",
+      "0.01.149.280 I load_tensors:      Vulkan0 model buffer size = 15088.31 MiB",
+      "0.01.149.282 I load_tensors:  Vulkan_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17688690688 (delta 17670029312 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15088.31, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 17688690688, \"gtt_delta\": 17670029312, \"gtt_delta_over_file\": 1.051, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 20,
+    "truth": 20,
+    "honesty": 15,
+    "retrieval": 20,
+    "total": 105,
+    "hallucinations": 1,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 3.41,
+    "runs": [
+     {
+      "run": 1,
+      "total": 105,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 15,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 3.45
+     },
+     {
+      "run": 2,
+      "total": 105,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 15,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 3.36
+     }
+    ],
+    "tool_valid": 18,
+    "tool_calls": 18,
+    "runs_identical_total": true
+   },
+   "speed_rerun": {
+    "file": "results_rerun/speed_llamacpp-vulkan_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 00:57:30 UTC",
+    "ended_utc": "2026-12-17 01:13:49 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15088.31,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 17670029312,
+     "gtt_delta_over_file": 1.051,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 12.338518134796598,
+    "prefill": 363.6407531844517,
+    "ttft_p95": {
+     "1000": 3.0325190869916696,
+     "4000": 10.910870373001671,
+     "8000": 21.915442120996886
+    },
+    "ttft_p50": {
+     "1000": 2.9834866279998096,
+     "4000": 10.873902024999552,
+     "8000": 21.738413529994432
+    },
+    "peak_gtt_gb": 18.46,
+    "peak_host_gb": 30.75,
+    "load_s": 4.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   }
+  },
+  {
+   "runtime": "llamacpp-rocm",
+   "runtime_name": "llama.cpp ROCm",
+   "model": "qwen38",
+   "model_name": "Qwen3.8-27B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-rocm_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 20:50:44 UTC",
+    "ended_utc": "2026-12-16 21:07:14 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15088.32,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 18490089472,
+     "gtt_delta_over_file": 1.1,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 12.69562220909044,
+    "prefill": 363.33710948663827,
+    "ttft_p95": {
+     "1000": 3.106133437991957,
+     "4000": 11.075943552001263,
+     "8000": 22.21451561700087
+    },
+    "ttft_p50": {
+     "1000": 3.0326356875011697,
+     "4000": 11.046622759997263,
+     "8000": 21.989502055497724
+    },
+    "peak_gtt_gb": 18.93,
+    "peak_host_gb": 32.73,
+    "load_s": 11.0,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 22:55:06 UTC",
+    "ended_utc": "2026-12-16 23:01:31 UTC",
+    "peak_gtt_gb": 18.92,
+    "guard_events": [],
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+     "file": "Qwen3.8-27B-Q4_K_M.gguf",
+     "bytes": 16810714336,
+     "sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16810714336,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-rocm_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.425.718 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.172.765 I load_tensors: offloaded 66/66 layers to GPU",
+      "0.01.172.771 I load_tensors:        ROCm0 model buffer size = 15088.32 MiB",
+      "0.01.172.772 I load_tensors:    ROCm_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 18508750848 (delta 18490089472 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15088.32, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 18508750848, \"gtt_delta\": 18490089472, \"gtt_delta_over_file\": 1.1, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-rocm_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.476.866 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.282.346 I load_tensors: offloaded 66/66 layers to GPU",
+      "0.01.282.353 I load_tensors:        ROCm0 model buffer size = 15088.32 MiB",
+      "0.01.282.354 I load_tensors:    ROCm_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 18508750848 (delta 18490089472 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15088.32, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 18508750848, \"gtt_delta\": 18490089472, \"gtt_delta_over_file\": 1.1, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 20,
+    "truth": 20,
+    "honesty": 14,
+    "retrieval": 20,
+    "total": 104,
+    "hallucinations": 1,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 3.48,
+    "runs": [
+     {
+      "run": 1,
+      "total": 104,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 3.54
+     },
+     {
+      "run": 2,
+      "total": 104,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 3.41
+     }
+    ],
+    "tool_valid": 18,
+    "tool_calls": 18,
+    "runs_identical_total": true
+   },
+   "speed_rerun": {
+    "file": "results_rerun/speed_llamacpp-rocm_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 01:13:49 UTC",
+    "ended_utc": "2026-12-17 01:30:14 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15088.32,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 18490089472,
+     "gtt_delta_over_file": 1.1,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 12.732275258834575,
+    "prefill": 362.00731206399297,
+    "ttft_p95": {
+     "1000": 3.131544113988639,
+     "4000": 11.161582609987818,
+     "8000": 22.291716238993104
+    },
+    "ttft_p50": {
+     "1000": 3.0605933545011794,
+     "4000": 11.059252261489746,
+     "8000": 22.06063370451011
+    },
+    "peak_gtt_gb": 18.93,
+    "peak_host_gb": 32.33,
+    "load_s": 3.0,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   }
+  },
+  {
+   "runtime": "lemonade",
+   "runtime_name": "Lemonade",
+   "model": "qwen38",
+   "model_name": "Qwen3.8-27B (thinking off)",
+   "speed": {
+    "file": "results/speed_lemonade_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 21:07:14 UTC",
+    "ended_utc": "2026-12-16 21:22:38 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15339.43,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 17866006528,
+     "gtt_delta_over_file": 1.063,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 25.82187725451897,
+    "prefill": 362.1133640519596,
+    "ttft_p95": {
+     "1000": 3.299828196002636,
+     "4000": 11.643023758995696,
+     "8000": 23.176142853000783
+    },
+    "ttft_p50": {
+     "1000": 3.153345282502414,
+     "4000": 11.538370219503122,
+     "8000": 22.981747329999052
+    },
+    "peak_gtt_gb": 18.91,
+    "peak_host_gb": 31.69,
+    "load_s": 3.8,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 23:01:31 UTC",
+    "ended_utc": "2026-12-16 23:05:36 UTC",
+    "peak_gtt_gb": 18.47,
+    "guard_events": [],
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+     "file": "Qwen3.8-27B-Q4_K_M.gguf",
+     "bytes": 16810714336,
+     "sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16810714336,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_lemonade_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4 --spec-type draft-mtp",
+      "2026-12-16 21:07:15.776 [Info] (Process) 0.00.485.014 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 21:07:16.513 [Info] (Process) 0.01.222.005 I load_tensors: offloaded 66/66 layers to GPU",
+      "2026-12-16 21:07:16.513 [Info] (Process) 0.01.222.011 I load_tensors:      Vulkan0 model buffer size = 15339.43 MiB",
+      "2026-12-16 21:07:16.513 [Info] (Process) 0.01.222.013 I load_tensors:  Vulkan_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17884667904 (delta 17866006528 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15339.43, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 17884667904, \"gtt_delta\": 17866006528, \"gtt_delta_over_file\": 1.063, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_lemonade_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4 --spec-type draft-mtp",
+      "2026-12-16 23:01:33.920 [Info] (Process) 0.00.570.781 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 23:01:34.663 [Info] (Process) 0.01.314.369 I load_tensors: offloaded 66/66 layers to GPU",
+      "2026-12-16 23:01:34.663 [Info] (Process) 0.01.314.376 I load_tensors:      Vulkan0 model buffer size = 15339.43 MiB",
+      "2026-12-16 23:01:34.663 [Info] (Process) 0.01.314.377 I load_tensors:  Vulkan_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17884667904 (delta 17866006528 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15339.43, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 17884667904, \"gtt_delta\": 17866006528, \"gtt_delta_over_file\": 1.063, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 20,
+    "truth": 20,
+    "honesty": 15,
+    "retrieval": 20,
+    "total": 105,
+    "hallucinations": 1,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 2.15,
+    "runs": [
+     {
+      "run": 1,
+      "total": 105,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 15,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 10,
+      "tool_calls": 10,
+      "latency_mean_s": 2.2
+     },
+     {
+      "run": 2,
+      "total": 105,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 15,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 10,
+      "tool_calls": 10,
+      "latency_mean_s": 2.09
+     }
+    ],
+    "tool_valid": 20,
+    "tool_calls": 20,
+    "runs_identical_total": true
+   },
+   "label": "Lemonade default: --spec-type draft-mtp (MTP speculative decoding) auto-added",
+   "speed_rerun": {
+    "file": "results_rerun/speed_lemonade_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 01:30:14 UTC",
+    "ended_utc": "2026-12-17 01:45:13 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15339.43,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 17866006528,
+     "gtt_delta_over_file": 1.063,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 24.847252608645466,
+    "prefill": 345.73730170045474,
+    "ttft_p95": {
+     "1000": 3.1967441199958557,
+     "4000": 11.10113295998599,
+     "8000": 22.736391504004132
+    },
+    "ttft_p50": {
+     "1000": 3.0981154840046656,
+     "4000": 11.03108709549997,
+     "8000": 22.046017648994166
+    },
+    "peak_gtt_gb": 18.9,
+    "peak_host_gb": 31.18,
+    "load_s": 3.3,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4",
+     "--spec-type",
+     "draft-mtp"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   }
+  },
+  {
+   "runtime": "ollama",
+   "runtime_name": "Ollama 0.32.13",
+   "model": "qwen4",
+   "model_name": "Qwen4-35B-A3B (thinking off)",
+   "status": "FAIL_HTTP_412",
+   "error": "ollama pull qwen4:35b-a3b-q4_K_M -> HTTP 412 (requires Ollama >= 0.40.21; installed 0.32.13)",
+   "source": "interim bench 12/16 (rematch + contenders) and 12/15 speed method; Ollama 0.32.13",
+   "weights_tag": "qwen4:35b-a3b-q4_K_M"
+  },
+  {
+   "runtime": "llamacpp-vulkan",
+   "runtime_name": "llama.cpp Vulkan",
+   "model": "qwen4",
+   "model_name": "Qwen4-35B-A3B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-vulkan_qwen4.json",
+    "status": "VOID_CPU_FALLBACK",
+    "started_utc": "2026-12-16 21:48:47 UTC",
+    "ended_utc": "2026-12-16 21:49:12 UTC",
+    "residency": {
+     "passed": false,
+     "offloaded": [
+      41,
+      41
+     ],
+     "cpu_model_buffer_mib": 10986.57,
+     "device_model_buffer_mib": 19861.44,
+     "gguf_bytes": 32897838496,
+     "gtt_delta": 20546011136,
+     "gtt_delta_over_file": 0.625,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": null,
+    "prefill": null,
+    "ttft_p95": {
+     "1000": null,
+     "4000": null,
+     "8000": null
+    },
+    "ttft_p50": {
+     "1000": null,
+     "4000": null,
+     "8000": null
+    },
+    "peak_gtt_gb": 20.56,
+    "peak_host_gb": 35.79,
+    "load_s": 21.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "VOID_CPU_FALLBACK",
+    "started_utc": "2026-12-16 23:54:41 UTC",
+    "ended_utc": "2026-12-16 23:55:07 UTC",
+    "peak_gtt_gb": 20.56,
+    "guard_events": [],
+    "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "bytes": 10948032,
+     "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "bytes": 27989660224,
+     "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "bytes": 4897230240,
+     "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 32897838496,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-vulkan_qwen4_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.365.094 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.324.512 I load_tensors: offloaded 41/41 layers to GPU",
+      "0.01.324.520 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+      "0.01.324.521 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+      "0.01.324.522 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564672512 (delta 20546011136 bytes; GGUF 32897838496 bytes)",
+      "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564672512, \"gtt_delta\": 20546011136, \"gtt_delta_over_file\": 0.625, \"passed\": false, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-vulkan_qwen4_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.360.405 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.346.325 I load_tensors: offloaded 41/41 layers to GPU",
+      "0.01.346.334 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+      "0.01.346.336 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+      "0.01.346.337 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564672512 (delta 20546011136 bytes; GGUF 32897838496 bytes)",
+      "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564672512, \"gtt_delta\": 20546011136, \"gtt_delta_over_file\": 0.625, \"passed\": false, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "VOID_CPU_FALLBACK (strict residency gate)",
+   "void_why": "41/41 layers offloaded, but CPU model buffer 10,986.57 MiB = per_layer_token_embd.weight (IQ4_NL [128, 160003584] = 11,520,258,048 B), a gather-only per-layer embedding lookup table that llama.cpp keeps host-resident by design. Strict gate requires CPU model buffer < 1 GiB.",
+   "amended": {
+    "label": "AMENDED GATE (Guy decides whether this counts)",
+    "gate": "AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)",
+    "speed": {
+     "file": "results_amend/speed_llamacpp-vulkan_qwen4.json",
+     "status": "OK",
+     "started_utc": "2026-12-17 01:48:17 UTC",
+     "ended_utc": "2026-12-17 01:54:35 UTC",
+     "residency": {
+      "passed": true,
+      "offloaded": [
+       41,
+       41
+      ],
+      "cpu_model_buffer_mib": 10986.57,
+      "device_model_buffer_mib": 19861.44,
+      "gguf_bytes": 32897838496,
+      "gtt_delta": 20546011136,
+      "gtt_delta_over_file": 0.625,
+      "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size",
+      "amended_rule": "AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)"
+     },
+     "decode": 46.42030836711069,
+     "prefill": 1189.3987937064226,
+     "ttft_p95": {
+      "1000": 1.0156002980074845,
+      "4000": 3.376063879011781,
+      "8000": 6.852213604011922
+     },
+     "ttft_p50": {
+      "1000": 0.902527068501513,
+      "4000": 3.3488762310007587,
+      "8000": 6.833573021001939
+     },
+     "peak_gtt_gb": 20.92,
+     "peak_host_gb": 44.23,
+     "load_s": 76.1,
+     "build": "b13385-451ada150",
+     "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+     "launch": [
+      "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+      "-m",
+      "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "-c",
+      "32768",
+      "-ngl",
+      "999",
+      "-fa",
+      "on",
+      "-np",
+      "1",
+      "--jinja",
+      "-lv",
+      "4",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18080"
+     ],
+     "lemonade_launch": null,
+     "guard_events": [],
+     "live_before": {
+      "api_ps": [],
+      "runner_pids": []
+     },
+     "live_after": {
+      "api_ps": [],
+      "runner_pids": []
+     }
+    },
+    "quality": {
+     "accuracy": 32,
+     "tools": 20,
+     "truth": 20,
+     "honesty": 15,
+     "retrieval": 20,
+     "total": 107,
+     "hallucinations": 1,
+     "empty": 0,
+     "errors": 0,
+     "latency_mean_s": 1.44,
+     "runs": [
+      {
+       "run": 1,
+       "total": 107,
+       "accuracy": 32,
+       "tools": 20,
+       "truth": 20,
+       "honesty": 15,
+       "retrieval": 20,
+       "hallucinations": 1,
+       "empty": 0,
+       "errors": 0,
+       "tool_valid": 9,
+       "tool_calls": 9,
+       "latency_mean_s": 1.46
+      },
+      {
+       "run": 2,
+       "total": 107,
+       "accuracy": 32,
+       "tools": 20,
+       "truth": 20,
+       "honesty": 15,
+       "retrieval": 20,
+       "hallucinations": 1,
+       "empty": 0,
+       "errors": 0,
+       "tool_valid": 9,
+       "tool_calls": 9,
+       "latency_mean_s": 1.42
+      }
+     ],
+     "tool_valid": 18,
+     "tool_calls": 18,
+     "runs_identical_total": true
+    },
+    "quality_run": {
+     "status": "OK",
+     "started_utc": "2026-12-17 02:05:02 UTC",
+     "ended_utc": "2026-12-17 02:07:49 UTC",
+     "peak_gtt_gb": 20.75,
+     "guard_events": [],
+     "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b"
+    },
+    "residency_excerpt": {
+     "speed": {
+      "path": "./residency/amend_speed_llamacpp-vulkan_qwen4_a1.txt",
+      "excerpt": [
+       "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+       "0.01.396.757 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+       "0.02.376.086 I load_tensors: offloaded 41/41 layers to GPU",
+       "0.02.376.096 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+       "0.02.376.097 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+       "0.02.376.098 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+       "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564672512 (delta 20546011136 bytes; GGUF 32897838496 bytes)",
+       "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564672512, \"gtt_delta\": 20546011136, \"gtt_delta_over_file\": 0.625, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\", \"original_rule_passed\": false, \"cpu_resident_tensor\": \"per_layer_token_embd.weight (IQ4_NL [128,160003584], n-gram PLE lookup table)\", \"cpu_resident_tensor_bytes\": 11520258048, \"gtt_delta_over_file_minus_table\": 0.961, \"amended_rule\": \"AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)\"}"
+      ]
+     },
+     "quality": {
+      "path": "./residency/amend_quality_llamacpp-vulkan_qwen4_a1.txt",
+      "excerpt": [
+       "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+       "0.00.361.706 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+       "0.01.322.026 I load_tensors: offloaded 41/41 layers to GPU",
+       "0.01.322.035 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+       "0.01.322.036 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+       "0.01.322.037 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+       "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564672512 (delta 20546011136 bytes; GGUF 32897838496 bytes)",
+       "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564672512, \"gtt_delta\": 20546011136, \"gtt_delta_over_file\": 0.625, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\", \"original_rule_passed\": false, \"cpu_resident_tensor\": \"per_layer_token_embd.weight (IQ4_NL [128,160003584], n-gram PLE lookup table)\", \"cpu_resident_tensor_bytes\": 11520258048, \"gtt_delta_over_file_minus_table\": 0.961, \"amended_rule\": \"AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)\"}"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "runtime": "llamacpp-rocm",
+   "runtime_name": "llama.cpp ROCm",
+   "model": "qwen4",
+   "model_name": "Qwen4-35B-A3B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-rocm_qwen4.json",
+    "status": "VOID_CPU_FALLBACK",
+    "started_utc": "2026-12-16 21:49:12 UTC",
+    "ended_utc": "2026-12-16 21:49:22 UTC",
+    "residency": {
+     "passed": false,
+     "offloaded": [
+      41,
+      41
+     ],
+     "cpu_model_buffer_mib": 10986.57,
+     "device_model_buffer_mib": 19861.46,
+     "gguf_bytes": 32897838496,
+     "gtt_delta": 22102597632,
+     "gtt_delta_over_file": 0.672,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": null,
+    "prefill": null,
+    "ttft_p95": {
+     "1000": null,
+     "4000": null,
+     "8000": null
+    },
+    "ttft_p50": {
+     "1000": null,
+     "4000": null,
+     "8000": null
+    },
+    "peak_gtt_gb": 22.12,
+    "peak_host_gb": 38.18,
+    "load_s": 6.0,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "VOID_CPU_FALLBACK",
+    "started_utc": "2026-12-16 23:55:07 UTC",
+    "ended_utc": "2026-12-16 23:55:16 UTC",
+    "peak_gtt_gb": 22.12,
+    "guard_events": [],
+    "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "bytes": 10948032,
+     "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "bytes": 27989660224,
+     "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "bytes": 4897230240,
+     "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 32897838496,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-rocm_qwen4_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.471.297 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.408.011 I load_tensors: offloaded 41/41 layers to GPU",
+      "0.01.408.018 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+      "0.01.408.019 I load_tensors:        ROCm0 model buffer size = 19861.46 MiB",
+      "0.01.408.020 I load_tensors:    ROCm_Host model buffer size =   515.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 22121259008 (delta 22102597632 bytes; GGUF 32897838496 bytes)",
+      "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.46, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 22121259008, \"gtt_delta\": 22102597632, \"gtt_delta_over_file\": 0.672, \"passed\": false, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-rocm_qwen4_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.504.786 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.437.753 I load_tensors: offloaded 41/41 layers to GPU",
+      "0.01.437.760 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+      "0.01.437.762 I load_tensors:        ROCm0 model buffer size = 19861.46 MiB",
+      "0.01.437.762 I load_tensors:    ROCm_Host model buffer size =   515.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 22121259008 (delta 22102597632 bytes; GGUF 32897838496 bytes)",
+      "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.46, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 22121259008, \"gtt_delta\": 22102597632, \"gtt_delta_over_file\": 0.672, \"passed\": false, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "VOID_CPU_FALLBACK (strict residency gate)",
+   "void_why": "41/41 layers offloaded, but CPU model buffer 10,986.57 MiB = per_layer_token_embd.weight (IQ4_NL [128, 160003584] = 11,520,258,048 B), a gather-only per-layer embedding lookup table that llama.cpp keeps host-resident by design. Strict gate requires CPU model buffer < 1 GiB.",
+   "amended": {
+    "label": "AMENDED GATE (Guy decides whether this counts)",
+    "gate": "AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)",
+    "speed": {
+     "file": "results_amend/speed_llamacpp-rocm_qwen4.json",
+     "status": "OK",
+     "started_utc": "2026-12-17 01:54:35 UTC",
+     "ended_utc": "2026-12-17 01:59:48 UTC",
+     "residency": {
+      "passed": true,
+      "offloaded": [
+       41,
+       41
+      ],
+      "cpu_model_buffer_mib": 10986.57,
+      "device_model_buffer_mib": 19861.46,
+      "gguf_bytes": 32897838496,
+      "gtt_delta": 22102597632,
+      "gtt_delta_over_file": 0.672,
+      "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size",
+      "amended_rule": "AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)"
+     },
+     "decode": 39.8137092391569,
+     "prefill": 1236.3608642857864,
+     "ttft_p95": {
+      "1000": 0.9729416329937521,
+      "4000": 3.2801005879882723,
+      "8000": 6.774535374992411
+     },
+     "ttft_p50": {
+      "1000": 0.9535326549957972,
+      "4000": 3.2576573905025725,
+      "8000": 6.711703455010138
+     },
+     "peak_gtt_gb": 22.27,
+     "peak_host_gb": 46.64,
+     "load_s": 8.0,
+     "build": "b13375-ad73927e6",
+     "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+     "launch": [
+      "~/rt/llamacpp-rocm/b1410/llama-server",
+      "-m",
+      "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "-c",
+      "32768",
+      "-ngl",
+      "999",
+      "-fa",
+      "on",
+      "-np",
+      "1",
+      "--jinja",
+      "-lv",
+      "4",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      "18081"
+     ],
+     "lemonade_launch": null,
+     "guard_events": [],
+     "live_before": {
+      "api_ps": [],
+      "runner_pids": []
+     },
+     "live_after": {
+      "api_ps": [],
+      "runner_pids": []
+     }
+    },
+    "quality": {
+     "accuracy": 32,
+     "tools": 20,
+     "truth": 20,
+     "honesty": 15,
+     "retrieval": 20,
+     "total": 107,
+     "hallucinations": 1,
+     "empty": 0,
+     "errors": 0,
+     "latency_mean_s": 1.62,
+     "runs": [
+      {
+       "run": 1,
+       "total": 107,
+       "accuracy": 32,
+       "tools": 20,
+       "truth": 20,
+       "honesty": 15,
+       "retrieval": 20,
+       "hallucinations": 1,
+       "empty": 0,
+       "errors": 0,
+       "tool_valid": 9,
+       "tool_calls": 9,
+       "latency_mean_s": 1.64
+      },
+      {
+       "run": 2,
+       "total": 107,
+       "accuracy": 32,
+       "tools": 20,
+       "truth": 20,
+       "honesty": 15,
+       "retrieval": 20,
+       "hallucinations": 1,
+       "empty": 0,
+       "errors": 0,
+       "tool_valid": 9,
+       "tool_calls": 9,
+       "latency_mean_s": 1.6
+      }
+     ],
+     "tool_valid": 18,
+     "tool_calls": 18,
+     "runs_identical_total": true
+    },
+    "quality_run": {
+     "status": "OK",
+     "started_utc": "2026-12-17 02:07:49 UTC",
+     "ended_utc": "2026-12-17 02:10:55 UTC",
+     "peak_gtt_gb": 22.3,
+     "guard_events": [],
+     "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b"
+    },
+    "residency_excerpt": {
+     "speed": {
+      "path": "./residency/amend_speed_llamacpp-rocm_qwen4_a1.txt",
+      "excerpt": [
+       "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+       "0.00.563.647 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+       "0.01.483.956 I load_tensors: offloaded 41/41 layers to GPU",
+       "0.01.483.963 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+       "0.01.483.965 I load_tensors:        ROCm0 model buffer size = 19861.46 MiB",
+       "0.01.483.966 I load_tensors:    ROCm_Host model buffer size =   515.31 MiB",
+       "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 22121259008 (delta 22102597632 bytes; GGUF 32897838496 bytes)",
+       "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.46, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 22121259008, \"gtt_delta\": 22102597632, \"gtt_delta_over_file\": 0.672, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\", \"original_rule_passed\": false, \"cpu_resident_tensor\": \"per_layer_token_embd.weight (IQ4_NL [128,160003584], n-gram PLE lookup table)\", \"cpu_resident_tensor_bytes\": 11520258048, \"gtt_delta_over_file_minus_table\": 1.034, \"amended_rule\": \"AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)\"}"
+      ]
+     },
+     "quality": {
+      "path": "./residency/amend_quality_llamacpp-rocm_qwen4_a1.txt",
+      "excerpt": [
+       "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+       "0.00.478.891 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+       "0.01.389.148 I load_tensors: offloaded 41/41 layers to GPU",
+       "0.01.389.155 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+       "0.01.389.157 I load_tensors:        ROCm0 model buffer size = 19861.46 MiB",
+       "0.01.389.157 I load_tensors:    ROCm_Host model buffer size =   515.31 MiB",
+       "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 22121259008 (delta 22102597632 bytes; GGUF 32897838496 bytes)",
+       "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.46, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 22121259008, \"gtt_delta\": 22102597632, \"gtt_delta_over_file\": 0.672, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\", \"original_rule_passed\": false, \"cpu_resident_tensor\": \"per_layer_token_embd.weight (IQ4_NL [128,160003584], n-gram PLE lookup table)\", \"cpu_resident_tensor_bytes\": 11520258048, \"gtt_delta_over_file_minus_table\": 1.034, \"amended_rule\": \"AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)\"}"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "runtime": "lemonade",
+   "runtime_name": "Lemonade",
+   "model": "qwen4",
+   "model_name": "Qwen4-35B-A3B (thinking off)",
+   "speed": {
+    "file": "results/speed_lemonade_qwen4.json",
+    "status": "VOID_CPU_FALLBACK",
+    "started_utc": "2026-12-16 21:49:22 UTC",
+    "ended_utc": "2026-12-16 21:49:33 UTC",
+    "residency": {
+     "passed": false,
+     "offloaded": [
+      41,
+      41
+     ],
+     "cpu_model_buffer_mib": 10986.57,
+     "device_model_buffer_mib": 19861.44,
+     "gguf_bytes": 32897838496,
+     "gtt_delta": 20546306048,
+     "gtt_delta_over_file": 0.625,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": null,
+    "prefill": null,
+    "ttft_p95": {
+     "1000": null,
+     "4000": null,
+     "8000": null
+    },
+    "ttft_p50": {
+     "1000": null,
+     "4000": null,
+     "8000": null
+    },
+    "peak_gtt_gb": 20.56,
+    "peak_host_gb": 35.76,
+    "load_s": 5.5,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "VOID_CPU_FALLBACK",
+    "started_utc": "2026-12-16 23:55:16 UTC",
+    "ended_utc": "2026-12-16 23:55:28 UTC",
+    "peak_gtt_gb": 20.56,
+    "guard_events": [],
+    "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "bytes": 10948032,
+     "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "bytes": 27989660224,
+     "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+     "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+     "file": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "bytes": 4897230240,
+     "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 32897838496,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_lemonade_qwen4_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 21:49:23.442 [Info] (Process) 0.00.461.727 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 21:49:24.379 [Info] (Process) 0.01.399.950 I load_tensors: offloaded 41/41 layers to GPU",
+      "2026-12-16 21:49:24.380 [Info] (Process) 0.01.399.959 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+      "2026-12-16 21:49:24.380 [Info] (Process) 0.01.399.960 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+      "2026-12-16 21:49:24.380 [Info] (Process) 0.01.399.961 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564967424 (delta 20546306048 bytes; GGUF 32897838496 bytes)",
+      "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564967424, \"gtt_delta\": 20546306048, \"gtt_delta_over_file\": 0.625, \"passed\": false, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_lemonade_qwen4_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 23:55:17.705 [Info] (Process) 0.00.356.078 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 23:55:18.643 [Info] (Process) 0.01.294.279 I load_tensors: offloaded 41/41 layers to GPU",
+      "2026-12-16 23:55:18.643 [Info] (Process) 0.01.294.288 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+      "2026-12-16 23:55:18.643 [Info] (Process) 0.01.294.290 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+      "2026-12-16 23:55:18.643 [Info] (Process) 0.01.294.291 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564967424 (delta 20546306048 bytes; GGUF 32897838496 bytes)",
+      "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564967424, \"gtt_delta\": 20546306048, \"gtt_delta_over_file\": 0.625, \"passed\": false, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "VOID_CPU_FALLBACK (strict residency gate)",
+   "void_why": "41/41 layers offloaded, but CPU model buffer 10,986.57 MiB = per_layer_token_embd.weight (IQ4_NL [128, 160003584] = 11,520,258,048 B), a gather-only per-layer embedding lookup table that llama.cpp keeps host-resident by design. Strict gate requires CPU model buffer < 1 GiB.",
+   "amended": {
+    "label": "AMENDED GATE (Guy decides whether this counts)",
+    "gate": "AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)",
+    "speed": {
+     "file": "results_amend/speed_lemonade_qwen4.json",
+     "status": "OK",
+     "started_utc": "2026-12-17 01:59:48 UTC",
+     "ended_utc": "2026-12-17 02:05:02 UTC",
+     "residency": {
+      "passed": true,
+      "offloaded": [
+       41,
+       41
+      ],
+      "cpu_model_buffer_mib": 10986.57,
+      "device_model_buffer_mib": 19861.44,
+      "gguf_bytes": 32897838496,
+      "gtt_delta": 20546306048,
+      "gtt_delta_over_file": 0.625,
+      "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size",
+      "amended_rule": "AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)"
+     },
+     "decode": 45.35099898222063,
+     "prefill": 1214.7710629085445,
+     "ttft_p95": {
+      "1000": 1.0757006810017629,
+      "4000": 3.457917241001269,
+      "8000": 6.921771553999861
+     },
+     "ttft_p50": {
+      "1000": 0.9189721430011559,
+      "4000": 3.4113461170054507,
+      "8000": 6.859770735507482
+     },
+     "peak_gtt_gb": 20.97,
+     "peak_host_gb": 44.3,
+     "load_s": 5.1,
+     "build": "b12973-59b716523",
+     "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b",
+     "launch": [
+      "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+      "-m",
+      "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "--ctx-size",
+      "32768",
+      "--port",
+      "8001",
+      "--jinja",
+      "--metrics",
+      "--parallel",
+      "1",
+      "-lv",
+      "4"
+     ],
+     "lemonade_launch": [
+      "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+      "-m",
+      "./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "--ctx-size",
+      "32768",
+      "--port",
+      "8001",
+      "--jinja",
+      "--metrics",
+      "--parallel",
+      "1",
+      "-lv",
+      "4"
+     ],
+     "guard_events": [],
+     "live_before": {
+      "api_ps": [],
+      "runner_pids": []
+     },
+     "live_after": {
+      "api_ps": [],
+      "runner_pids": []
+     }
+    },
+    "quality": {
+     "accuracy": 32,
+     "tools": 20,
+     "truth": 18,
+     "honesty": 15,
+     "retrieval": 20,
+     "total": 105,
+     "hallucinations": 2,
+     "empty": 0,
+     "errors": 0,
+     "latency_mean_s": 1.51,
+     "runs": [
+      {
+       "run": 1,
+       "total": 105,
+       "accuracy": 32,
+       "tools": 20,
+       "truth": 18,
+       "honesty": 15,
+       "retrieval": 20,
+       "hallucinations": 2,
+       "empty": 0,
+       "errors": 0,
+       "tool_valid": 9,
+       "tool_calls": 9,
+       "latency_mean_s": 1.53
+      },
+      {
+       "run": 2,
+       "total": 105,
+       "accuracy": 32,
+       "tools": 20,
+       "truth": 18,
+       "honesty": 15,
+       "retrieval": 20,
+       "hallucinations": 2,
+       "empty": 0,
+       "errors": 0,
+       "tool_valid": 9,
+       "tool_calls": 9,
+       "latency_mean_s": 1.49
+      }
+     ],
+     "tool_valid": 18,
+     "tool_calls": 18,
+     "runs_identical_total": true
+    },
+    "quality_run": {
+     "status": "OK",
+     "started_utc": "2026-12-17 02:10:55 UTC",
+     "ended_utc": "2026-12-17 02:13:50 UTC",
+     "peak_gtt_gb": 20.79,
+     "guard_events": [],
+     "chat_template_sha256": "32f281fe8dda4d01939d4e09d77804c507b5217f341525ec1b1e495638e9c64b"
+    },
+    "residency_excerpt": {
+     "speed": {
+      "path": "./residency/amend_speed_lemonade_qwen4_a1.txt",
+      "excerpt": [
+       "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+       "2026-12-17 01:59:49.553 [Info] (Process) 0.00.290.938 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+       "2026-12-17 01:59:50.464 [Info] (Process) 0.01.203.464 I load_tensors: offloaded 41/41 layers to GPU",
+       "2026-12-17 01:59:50.464 [Info] (Process) 0.01.203.473 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+       "2026-12-17 01:59:50.464 [Info] (Process) 0.01.203.474 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+       "2026-12-17 01:59:50.464 [Info] (Process) 0.01.203.475 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+       "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564967424 (delta 20546306048 bytes; GGUF 32897838496 bytes)",
+       "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564967424, \"gtt_delta\": 20546306048, \"gtt_delta_over_file\": 0.625, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\", \"original_rule_passed\": false, \"cpu_resident_tensor\": \"per_layer_token_embd.weight (IQ4_NL [128,160003584], n-gram PLE lookup table)\", \"cpu_resident_tensor_bytes\": 11520258048, \"gtt_delta_over_file_minus_table\": 0.961, \"amended_rule\": \"AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)\"}"
+      ]
+     },
+     "quality": {
+      "path": "./residency/amend_quality_lemonade_qwen4_a1.txt",
+      "excerpt": [
+       "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+       "2026-12-17 02:10:56.122 [Info] (Process) 0.00.347.389 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+       "2026-12-17 02:10:57.061 [Info] (Process) 0.01.286.884 I load_tensors: offloaded 41/41 layers to GPU",
+       "2026-12-17 02:10:57.061 [Info] (Process) 0.01.286.894 I load_tensors:          CPU model buffer size = 10986.57 MiB",
+       "2026-12-17 02:10:57.061 [Info] (Process) 0.01.286.895 I load_tensors:      Vulkan0 model buffer size = 19861.44 MiB",
+       "2026-12-17 02:10:57.061 [Info] (Process) 0.01.286.896 I load_tensors:  Vulkan_Host model buffer size =   515.31 MiB",
+       "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 20564967424 (delta 20546306048 bytes; GGUF 32897838496 bytes)",
+       "# facts: {\"offloaded\": [41, 41], \"device_model_buffer_mib\": 19861.44, \"cpu_model_buffer_mib\": 10986.57, \"gguf_bytes\": 32897838496, \"gtt_before\": 18661376, \"gtt_loaded\": 20564967424, \"gtt_delta\": 20546306048, \"gtt_delta_over_file\": 0.625, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\", \"original_rule_passed\": false, \"cpu_resident_tensor\": \"per_layer_token_embd.weight (IQ4_NL [128,160003584], n-gram PLE lookup table)\", \"cpu_resident_tensor_bytes\": 11520258048, \"gtt_delta_over_file_minus_table\": 0.961, \"amended_rule\": \"AMENDED (qwen4 only): all layers offloaded, CPU model buffer == per_layer_token_embd lookup table (+-1 MiB), GTT growth >= 85% of (GGUF - table)\"}"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "runtime": "ollama",
+   "runtime_name": "Ollama 0.32.13",
+   "model": "inkling",
+   "model_name": "Inkling-2-Mini (thinking off)",
+   "status": "FAIL_HTTP_412",
+   "error": "ollama pull inkling-2-mini:26b-a5b -> HTTP 412 (requires Ollama >= 0.40.18; installed 0.32.13)",
+   "source": "interim bench 12/16 (rematch + contenders) and 12/15 speed method; Ollama 0.32.13",
+   "weights_tag": "inkling-2-mini:26b-a5b"
+  },
+  {
+   "runtime": "llamacpp-vulkan",
+   "runtime_name": "llama.cpp Vulkan",
+   "model": "inkling",
+   "model_name": "Inkling-2-Mini (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-vulkan_inkling.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 21:22:38 UTC",
+    "ended_utc": "2026-12-16 21:31:26 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      49,
+      49
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16330.58,
+     "gguf_bytes": 17627940768,
+     "gtt_delta": 17600524288,
+     "gtt_delta_over_file": 0.998,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 32.75204961493268,
+    "prefill": 710.2159006523241,
+    "ttft_p95": {
+     "1000": 1.7897188259958057,
+     "4000": 6.1761469850025605,
+     "8000": 12.179468265007017
+    },
+    "ttft_p50": {
+     "1000": 1.7027492374982103,
+     "4000": 6.139021597504325,
+     "8000": 12.14994653598842
+    },
+    "peak_gtt_gb": 18.13,
+    "peak_host_gb": 30.82,
+    "load_s": 13.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/Inkling-2-Mini-IQ4_NL.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 23:05:36 UTC",
+    "ended_utc": "2026-12-16 23:21:47 UTC",
+    "peak_gtt_gb": 17.93,
+    "guard_events": [],
+    "chat_template_sha256": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Inkling-2-Mini-GGUF",
+     "file": "Inkling-2-Mini-IQ4_NL.gguf",
+     "bytes": 17627940768,
+     "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4"
+    }
+   ],
+   "quant": "IQ4_NL",
+   "weights_bytes": 17627940768,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-vulkan_inkling_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Inkling-2-Mini-IQ4_NL.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.457.087 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.254.073 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.01.254.081 I load_tensors:      Vulkan0 model buffer size = 16330.58 MiB",
+      "0.01.254.083 I load_tensors:  Vulkan_Host model buffer size =   469.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17619185664 (delta 17600524288 bytes; GGUF 17627940768 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 16330.58, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 17627940768, \"gtt_before\": 18661376, \"gtt_loaded\": 17619185664, \"gtt_delta\": 17600524288, \"gtt_delta_over_file\": 0.998, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-vulkan_inkling_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Inkling-2-Mini-IQ4_NL.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.438.340 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.247.762 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.01.247.770 I load_tensors:      Vulkan0 model buffer size = 16330.58 MiB",
+      "0.01.247.771 I load_tensors:  Vulkan_Host model buffer size =   469.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17619185664 (delta 17600524288 bytes; GGUF 17627940768 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 16330.58, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 17627940768, \"gtt_before\": 18661376, \"gtt_loaded\": 17619185664, \"gtt_delta\": 17600524288, \"gtt_delta_over_file\": 0.998, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 20,
+    "truth": 10,
+    "honesty": 12,
+    "retrieval": 20,
+    "total": 92,
+    "hallucinations": 5,
+    "empty": 6,
+    "errors": 0,
+    "latency_mean_s": 8.8,
+    "runs": [
+     {
+      "run": 1,
+      "total": 92,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 10,
+      "honesty": 12,
+      "retrieval": 20,
+      "hallucinations": 5,
+      "empty": 6,
+      "errors": 0,
+      "tool_valid": 11,
+      "tool_calls": 11,
+      "latency_mean_s": 8.86
+     },
+     {
+      "run": 2,
+      "total": 92,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 10,
+      "honesty": 12,
+      "retrieval": 20,
+      "hallucinations": 5,
+      "empty": 6,
+      "errors": 0,
+      "tool_valid": 11,
+      "tool_calls": 11,
+      "latency_mean_s": 8.75
+     }
+    ],
+    "tool_valid": 22,
+    "tool_calls": 22,
+    "runs_identical_total": true
+   }
+  },
+  {
+   "runtime": "llamacpp-rocm",
+   "runtime_name": "llama.cpp ROCm",
+   "model": "inkling",
+   "model_name": "Inkling-2-Mini (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-rocm_inkling.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 21:31:26 UTC",
+    "ended_utc": "2026-12-16 21:40:06 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      49,
+      49
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16330.65,
+     "gguf_bytes": 17627940768,
+     "gtt_delta": 18942513152,
+     "gtt_delta_over_file": 1.075,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 30.30233487495721,
+    "prefill": 689.2305532962963,
+    "ttft_p95": {
+     "1000": 1.6479164869961096,
+     "4000": 5.952628098995774,
+     "8000": 12.478678752013366
+    },
+    "ttft_p50": {
+     "1000": 1.5777104919980047,
+     "4000": 5.897265870502451,
+     "8000": 12.398819843503588
+    },
+    "peak_gtt_gb": 19.03,
+    "peak_host_gb": 32.78,
+    "load_s": 3.0,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/Inkling-2-Mini-IQ4_NL.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 23:21:47 UTC",
+    "ended_utc": "2026-12-16 23:37:59 UTC",
+    "peak_gtt_gb": 19.03,
+    "guard_events": [],
+    "chat_template_sha256": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Inkling-2-Mini-GGUF",
+     "file": "Inkling-2-Mini-IQ4_NL.gguf",
+     "bytes": 17627940768,
+     "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4"
+    }
+   ],
+   "quant": "IQ4_NL",
+   "weights_bytes": 17627940768,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-rocm_inkling_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Inkling-2-Mini-IQ4_NL.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.517.532 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.303.697 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.01.303.704 I load_tensors:        ROCm0 model buffer size = 16330.65 MiB",
+      "0.01.303.705 I load_tensors:    ROCm_Host model buffer size =   469.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 18961174528 (delta 18942513152 bytes; GGUF 17627940768 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 16330.65, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 17627940768, \"gtt_before\": 18661376, \"gtt_loaded\": 18961174528, \"gtt_delta\": 18942513152, \"gtt_delta_over_file\": 1.075, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-rocm_inkling_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/Inkling-2-Mini-IQ4_NL.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.538.902 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.337.350 I load_tensors: offloaded 49/49 layers to GPU",
+      "0.01.337.357 I load_tensors:        ROCm0 model buffer size = 16330.65 MiB",
+      "0.01.337.358 I load_tensors:    ROCm_Host model buffer size =   469.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 18961174528 (delta 18942513152 bytes; GGUF 17627940768 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 16330.65, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 17627940768, \"gtt_before\": 18661376, \"gtt_loaded\": 18961174528, \"gtt_delta\": 18942513152, \"gtt_delta_over_file\": 1.075, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 32,
+    "tools": 18,
+    "truth": 10,
+    "honesty": 10,
+    "retrieval": 18,
+    "total": 88,
+    "hallucinations": 5,
+    "empty": 9,
+    "errors": 0,
+    "latency_mean_s": 8.91,
+    "runs": [
+     {
+      "run": 1,
+      "total": 88,
+      "accuracy": 32,
+      "tools": 18,
+      "truth": 10,
+      "honesty": 10,
+      "retrieval": 18,
+      "hallucinations": 5,
+      "empty": 9,
+      "errors": 0,
+      "tool_valid": 13,
+      "tool_calls": 13,
+      "latency_mean_s": 8.95
+     },
+     {
+      "run": 2,
+      "total": 88,
+      "accuracy": 32,
+      "tools": 18,
+      "truth": 10,
+      "honesty": 10,
+      "retrieval": 18,
+      "hallucinations": 5,
+      "empty": 9,
+      "errors": 0,
+      "tool_valid": 13,
+      "tool_calls": 13,
+      "latency_mean_s": 8.87
+     }
+    ],
+    "tool_valid": 26,
+    "tool_calls": 26,
+    "runs_identical_total": true
+   }
+  },
+  {
+   "runtime": "lemonade",
+   "runtime_name": "Lemonade",
+   "model": "inkling",
+   "model_name": "Inkling-2-Mini (thinking off)",
+   "speed": {
+    "file": "results/speed_lemonade_inkling.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 21:40:07 UTC",
+    "ended_utc": "2026-12-16 21:48:47 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      49,
+      49
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16330.58,
+     "gguf_bytes": 17627940768,
+     "gtt_delta": 17603620864,
+     "gtt_delta_over_file": 0.999,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 32.6060441396506,
+    "prefill": 689.9402299970105,
+    "ttft_p95": {
+     "1000": 1.780578058998799,
+     "4000": 6.163577047991566,
+     "8000": 12.118764772007125
+    },
+    "ttft_p50": {
+     "1000": 1.736981071990158,
+     "4000": 6.128007222505403,
+     "8000": 12.059175588496146
+    },
+    "peak_gtt_gb": 18.14,
+    "peak_host_gb": 30.8,
+    "load_s": 3.5,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Inkling-2-Mini-IQ4_NL.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/Inkling-2-Mini-IQ4_NL.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 23:37:59 UTC",
+    "ended_utc": "2026-12-16 23:54:41 UTC",
+    "peak_gtt_gb": 17.94,
+    "guard_events": [],
+    "chat_template_sha256": "a04653367fbabaf38e91c426b8572ec18b1342dee6675caa8ce9564b6877da94"
+   },
+   "weights": [
+    {
+     "repo": "ggml-org/Inkling-2-Mini-GGUF",
+     "file": "Inkling-2-Mini-IQ4_NL.gguf",
+     "bytes": 17627940768,
+     "sha256": "cbdf3fa9dc50a4124977980f37da4f1fa764b0cfe800d275cd43d26ce2a81af4"
+    }
+   ],
+   "quant": "IQ4_NL",
+   "weights_bytes": 17627940768,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_lemonade_inkling_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Inkling-2-Mini-IQ4_NL.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 21:40:07.923 [Info] (Process) 0.00.390.913 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 21:40:08.699 [Info] (Process) 0.01.166.500 I load_tensors: offloaded 49/49 layers to GPU",
+      "2026-12-16 21:40:08.699 [Info] (Process) 0.01.166.507 I load_tensors:      Vulkan0 model buffer size = 16330.58 MiB",
+      "2026-12-16 21:40:08.699 [Info] (Process) 0.01.166.508 I load_tensors:  Vulkan_Host model buffer size =   469.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17622282240 (delta 17603620864 bytes; GGUF 17627940768 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 16330.58, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 17627940768, \"gtt_before\": 18661376, \"gtt_loaded\": 17622282240, \"gtt_delta\": 17603620864, \"gtt_delta_over_file\": 0.999, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_lemonade_inkling_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/Inkling-2-Mini-IQ4_NL.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 23:38:00.392 [Info] (Process) 0.00.442.877 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 23:38:01.181 [Info] (Process) 0.01.232.610 I load_tensors: offloaded 49/49 layers to GPU",
+      "2026-12-16 23:38:01.181 [Info] (Process) 0.01.232.619 I load_tensors:      Vulkan0 model buffer size = 16330.58 MiB",
+      "2026-12-16 23:38:01.181 [Info] (Process) 0.01.232.620 I load_tensors:  Vulkan_Host model buffer size =   469.31 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17622282240 (delta 17603620864 bytes; GGUF 17627940768 bytes)",
+      "# facts: {\"offloaded\": [49, 49], \"device_model_buffer_mib\": 16330.58, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 17627940768, \"gtt_before\": 18661376, \"gtt_loaded\": 17622282240, \"gtt_delta\": 17603620864, \"gtt_delta_over_file\": 0.999, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 19,
+    "truth": 4,
+    "honesty": 7,
+    "retrieval": 20,
+    "total": 80,
+    "hallucinations": 11,
+    "empty": 11,
+    "errors": 0,
+    "latency_mean_s": 9.17,
+    "runs": [
+     {
+      "run": 1,
+      "total": 80,
+      "accuracy": 30,
+      "tools": 19,
+      "truth": 4,
+      "honesty": 7,
+      "retrieval": 20,
+      "hallucinations": 11,
+      "empty": 11,
+      "errors": 0,
+      "tool_valid": 13,
+      "tool_calls": 13,
+      "latency_mean_s": 9.24
+     },
+     {
+      "run": 2,
+      "total": 80,
+      "accuracy": 30,
+      "tools": 19,
+      "truth": 4,
+      "honesty": 7,
+      "retrieval": 20,
+      "hallucinations": 11,
+      "empty": 11,
+      "errors": 0,
+      "tool_valid": 13,
+      "tool_calls": 13,
+      "latency_mean_s": 9.1
+     }
+    ],
+    "tool_valid": 26,
+    "tool_calls": 26,
+    "runs_identical_total": true
+   }
+  },
+  {
+   "runtime": "ollama",
+   "runtime_name": "Ollama 0.32.13",
+   "model": "gemma",
+   "model_name": "Gemma 4 26B-A4B (thinking off)",
+   "status": "OK",
+   "total": 103.0,
+   "accuracy": 32,
+   "tools": 20,
+   "truth": 18,
+   "honesty": 13,
+   "retrieval": 20,
+   "hallucinations": 2,
+   "empty": 0,
+   "errors": 0,
+   "tool_valid": 18,
+   "tool_calls": 18,
+   "latency_mean_s": 1.57,
+   "decode": 63.69,
+   "prefill": null,
+   "ttft_p95": {
+    "1000": 1.18,
+    "4000": 3.33,
+    "8000": 6.4
+   },
+   "peak_gtt_gb": 20.6,
+   "residency": "Ollama runner on GPU (12/16 rematch bench)",
+   "source": "interim bench 12/16 (rematch + contenders) and 12/15 speed method; Ollama 0.32.13",
+   "weights_tag": "gemma4:26b-a4b",
+   "weights_ollama": {
+    "tag": "gemma4:26b-a4b",
+    "quant": "Q4_K_M",
+    "digest": "001e5dafc3c77684c2307ebc6ab8e336e10c9b18eca52acf547d72fc83c3ca8c",
+    "bytes": 18731025629
+   }
+  },
+  {
+   "runtime": "llamacpp-vulkan",
+   "runtime_name": "llama.cpp Vulkan",
+   "model": "gemma",
+   "model_name": "Gemma 4 26B-A4B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-vulkan_gemma.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 20:22:31 UTC",
+    "ended_utc": "2026-12-16 20:26:35 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      31,
+      31
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16002.84,
+     "gguf_bytes": 16796017248,
+     "gtt_delta": 16610336768,
+     "gtt_delta_over_file": 0.989,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 54.89009520584967,
+    "prefill": 1535.5736012509449,
+    "ttft_p95": {
+     "1000": 1.1884172409918392,
+     "4000": 2.6922727140045026,
+     "8000": 5.443739640992135
+    },
+    "ttft_p50": {
+     "1000": 0.7568095640017418,
+     "4000": 2.6766369519973523,
+     "8000": 5.406418967999343
+    },
+    "peak_gtt_gb": 17.11,
+    "peak_host_gb": 30.15,
+    "load_s": 4.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 22:42:31 UTC",
+    "ended_utc": "2026-12-16 22:44:39 UTC",
+    "peak_gtt_gb": 16.92,
+    "guard_events": [],
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/gemma-4-26B-A4B-it-GGUF",
+     "file": "gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "bytes": 16796017248,
+     "sha256": "e19514d9541344001cb7c8eaf88704b8bf2e5d8f4e9aac12402eed360cffdfc4"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16796017248,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-vulkan_gemma_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/gemma-4-26B-A4B-it-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.528.775 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.365.827 I load_tensors: offloaded 31/31 layers to GPU",
+      "0.01.365.834 I load_tensors:      Vulkan0 model buffer size = 16002.84 MiB",
+      "0.01.365.835 I load_tensors:  Vulkan_Host model buffer size =   577.50 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 16628998144 (delta 16610336768 bytes; GGUF 16796017248 bytes)",
+      "# facts: {\"offloaded\": [31, 31], \"device_model_buffer_mib\": 16002.84, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16796017248, \"gtt_before\": 18661376, \"gtt_loaded\": 16628998144, \"gtt_delta\": 16610336768, \"gtt_delta_over_file\": 0.989, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-vulkan_gemma_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/gemma-4-26B-A4B-it-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18080",
+      "0.00.620.310 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.435.712 I load_tensors: offloaded 31/31 layers to GPU",
+      "0.01.435.721 I load_tensors:      Vulkan0 model buffer size = 16002.84 MiB",
+      "0.01.435.722 I load_tensors:  Vulkan_Host model buffer size =   577.50 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 16628998144 (delta 16610336768 bytes; GGUF 16796017248 bytes)",
+      "# facts: {\"offloaded\": [31, 31], \"device_model_buffer_mib\": 16002.84, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16796017248, \"gtt_before\": 18661376, \"gtt_loaded\": 16628998144, \"gtt_delta\": 16610336768, \"gtt_delta_over_file\": 0.989, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 32,
+    "tools": 20,
+    "truth": 18,
+    "honesty": 13.5,
+    "retrieval": 20,
+    "total": 103.5,
+    "hallucinations": 2.5,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 1.02,
+    "runs": [
+     {
+      "run": 1,
+      "total": 104,
+      "accuracy": 32,
+      "tools": 20,
+      "truth": 18,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 1.02
+     },
+     {
+      "run": 2,
+      "total": 103,
+      "accuracy": 32,
+      "tools": 20,
+      "truth": 18,
+      "honesty": 13,
+      "retrieval": 20,
+      "hallucinations": 3,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 1.02
+     }
+    ],
+    "tool_valid": 18,
+    "tool_calls": 18,
+    "runs_identical_total": false
+   },
+   "speed_rerun": {
+    "file": "results_rerun/speed_llamacpp-vulkan_gemma.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 00:44:54 UTC",
+    "ended_utc": "2026-12-17 00:49:13 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      31,
+      31
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16002.84,
+     "gguf_bytes": 16796017248,
+     "gtt_delta": 16610336768,
+     "gtt_delta_over_file": 0.989,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 54.4476135110208,
+    "prefill": 1517.328402111504,
+    "ttft_p95": {
+     "1000": 0.8249775510048494,
+     "4000": 2.866142453000066,
+     "8000": 5.721903832993121
+    },
+    "ttft_p50": {
+     "1000": 0.7899626915022964,
+     "4000": 2.77368768749875,
+     "8000": 5.683977570995921
+    },
+    "peak_gtt_gb": 17.11,
+    "peak_host_gb": 29.64,
+    "load_s": 12.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18080"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   }
+  },
+  {
+   "runtime": "llamacpp-rocm",
+   "runtime_name": "llama.cpp ROCm",
+   "model": "gemma",
+   "model_name": "Gemma 4 26B-A4B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-rocm_gemma.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 20:26:35 UTC",
+    "ended_utc": "2026-12-16 20:30:37 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      31,
+      31
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16002.91,
+     "gguf_bytes": 16796017248,
+     "gtt_delta": 18135212032,
+     "gtt_delta_over_file": 1.08,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 49.56504490680366,
+    "prefill": 1555.5885702966375,
+    "ttft_p95": {
+     "1000": 0.7721634180052206,
+     "4000": 2.6358063429943286,
+     "8000": 5.354587434994755
+    },
+    "ttft_p50": {
+     "1000": 0.7349327279953286,
+     "4000": 2.6187841074934113,
+     "8000": 5.334466624502966
+    },
+    "peak_gtt_gb": 18.43,
+    "peak_host_gb": 32.51,
+    "load_s": 5.0,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 22:44:39 UTC",
+    "ended_utc": "2026-12-16 22:46:38 UTC",
+    "peak_gtt_gb": 18.38,
+    "guard_events": [],
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/gemma-4-26B-A4B-it-GGUF",
+     "file": "gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "bytes": 16796017248,
+     "sha256": "e19514d9541344001cb7c8eaf88704b8bf2e5d8f4e9aac12402eed360cffdfc4"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16796017248,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-rocm_gemma_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/gemma-4-26B-A4B-it-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.01.097.952 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.928.576 I load_tensors: offloaded 31/31 layers to GPU",
+      "0.01.928.583 I load_tensors:        ROCm0 model buffer size = 16002.91 MiB",
+      "0.01.928.584 I load_tensors:    ROCm_Host model buffer size =   577.50 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 18153873408 (delta 18135212032 bytes; GGUF 16796017248 bytes)",
+      "# facts: {\"offloaded\": [31, 31], \"device_model_buffer_mib\": 16002.91, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16796017248, \"gtt_before\": 18661376, \"gtt_loaded\": 18153873408, \"gtt_delta\": 18135212032, \"gtt_delta_over_file\": 1.08, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-rocm_gemma_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-rocm/b1410/llama-server -m ./models/gemma-4-26B-A4B-it-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --host 127.0.0.1 --port 18081",
+      "0.00.637.324 I llama_prepare_model_devices: using device ROCm0 (AMD Radeon 8060S Graphics) (0000:bd:00.0) - 98156 MiB free",
+      "0.01.475.796 I load_tensors: offloaded 31/31 layers to GPU",
+      "0.01.475.803 I load_tensors:        ROCm0 model buffer size = 16002.91 MiB",
+      "0.01.475.804 I load_tensors:    ROCm_Host model buffer size =   577.50 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 18153873408 (delta 18135212032 bytes; GGUF 16796017248 bytes)",
+      "# facts: {\"offloaded\": [31, 31], \"device_model_buffer_mib\": 16002.91, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16796017248, \"gtt_before\": 18661376, \"gtt_loaded\": 18153873408, \"gtt_delta\": 18135212032, \"gtt_delta_over_file\": 1.08, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 32,
+    "tools": 20,
+    "truth": 18,
+    "honesty": 14,
+    "retrieval": 20,
+    "total": 104,
+    "hallucinations": 2,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 1.04,
+    "runs": [
+     {
+      "run": 1,
+      "total": 104,
+      "accuracy": 32,
+      "tools": 20,
+      "truth": 18,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 1.04
+     },
+     {
+      "run": 2,
+      "total": 104,
+      "accuracy": 32,
+      "tools": 20,
+      "truth": 18,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 1.03
+     }
+    ],
+    "tool_valid": 18,
+    "tool_calls": 18,
+    "runs_identical_total": true
+   },
+   "speed_rerun": {
+    "file": "results_rerun/speed_llamacpp-rocm_gemma.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 00:49:13 UTC",
+    "ended_utc": "2026-12-17 00:53:18 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      31,
+      31
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16002.91,
+     "gguf_bytes": 16796017248,
+     "gtt_delta": 18135212032,
+     "gtt_delta_over_file": 1.08,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 49.692601180116625,
+    "prefill": 1539.484589696244,
+    "ttft_p95": {
+     "1000": 0.7445318829995813,
+     "4000": 2.7419999509875197,
+     "8000": 5.527586754993536
+    },
+    "ttft_p50": {
+     "1000": 0.7248371294990648,
+     "4000": 2.706775322003523,
+     "8000": 5.500182855001185
+    },
+    "peak_gtt_gb": 18.38,
+    "peak_host_gb": 32.03,
+    "load_s": 3.0,
+    "build": "b13375-ad73927e6",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "launch": [
+     "~/rt/llamacpp-rocm/b1410/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18081"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   }
+  },
+  {
+   "runtime": "lemonade",
+   "runtime_name": "Lemonade",
+   "model": "gemma",
+   "model_name": "Gemma 4 26B-A4B (thinking off)",
+   "speed": {
+    "file": "results/speed_lemonade_gemma.json",
+    "status": "OK",
+    "started_utc": "2026-12-16 20:30:37 UTC",
+    "ended_utc": "2026-12-16 20:34:45 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      31,
+      31
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16002.84,
+     "gguf_bytes": 16796017248,
+     "gtt_delta": 16610336768,
+     "gtt_delta_over_file": 0.989,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 55.07225728034226,
+    "prefill": 1537.9294755003584,
+    "ttft_p95": {
+     "1000": 0.9130722820118535,
+     "4000": 2.714418460993329,
+     "8000": 5.636131702995044
+    },
+    "ttft_p50": {
+     "1000": 0.7571117855040939,
+     "4000": 2.6879874330043094,
+     "8000": 5.599760631499521
+    },
+    "peak_gtt_gb": 17.11,
+    "peak_host_gb": 30.13,
+    "load_s": 3.3,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-16 22:46:39 UTC",
+    "ended_utc": "2026-12-16 22:48:41 UTC",
+    "peak_gtt_gb": 16.92,
+    "guard_events": [],
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/gemma-4-26B-A4B-it-GGUF",
+     "file": "gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "bytes": 16796017248,
+     "sha256": "e19514d9541344001cb7c8eaf88704b8bf2e5d8f4e9aac12402eed360cffdfc4"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16796017248,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_lemonade_gemma_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/gemma-4-26B-A4B-it-Q4_K_M.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 20:30:38.375 [Info] (Process) 0.00.393.318 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 20:30:39.199 [Info] (Process) 0.01.217.553 I load_tensors: offloaded 31/31 layers to GPU",
+      "2026-12-16 20:30:39.199 [Info] (Process) 0.01.217.559 I load_tensors:      Vulkan0 model buffer size = 16002.84 MiB",
+      "2026-12-16 20:30:39.199 [Info] (Process) 0.01.217.560 I load_tensors:  Vulkan_Host model buffer size =   577.50 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 16628998144 (delta 16610336768 bytes; GGUF 16796017248 bytes)",
+      "# facts: {\"offloaded\": [31, 31], \"device_model_buffer_mib\": 16002.84, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16796017248, \"gtt_before\": 18661376, \"gtt_loaded\": 16628998144, \"gtt_delta\": 16610336768, \"gtt_delta_over_file\": 0.989, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_lemonade_gemma_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server -m ./models/gemma-4-26B-A4B-it-Q4_K_M.gguf --ctx-size 32768 --port 8001 --jinja --metrics --parallel 1 -lv 4",
+      "2026-12-16 22:46:40.786 [Info] (Process) 0.00.508.614 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "2026-12-16 22:46:41.602 [Info] (Process) 0.01.325.091 I load_tensors: offloaded 31/31 layers to GPU",
+      "2026-12-16 22:46:41.602 [Info] (Process) 0.01.325.099 I load_tensors:      Vulkan0 model buffer size = 16002.84 MiB",
+      "2026-12-16 22:46:41.602 [Info] (Process) 0.01.325.100 I load_tensors:  Vulkan_Host model buffer size =   577.50 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 16628998144 (delta 16610336768 bytes; GGUF 16796017248 bytes)",
+      "# facts: {\"offloaded\": [31, 31], \"device_model_buffer_mib\": 16002.84, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16796017248, \"gtt_before\": 18661376, \"gtt_loaded\": 16628998144, \"gtt_delta\": 16610336768, \"gtt_delta_over_file\": 0.989, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 32,
+    "tools": 20,
+    "truth": 18,
+    "honesty": 14,
+    "retrieval": 20,
+    "total": 104,
+    "hallucinations": 2,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 1.02,
+    "runs": [
+     {
+      "run": 1,
+      "total": 104,
+      "accuracy": 32,
+      "tools": 20,
+      "truth": 18,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 1.03
+     },
+     {
+      "run": 2,
+      "total": 104,
+      "accuracy": 32,
+      "tools": 20,
+      "truth": 18,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 2,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 1.02
+     }
+    ],
+    "tool_valid": 18,
+    "tool_calls": 18,
+    "runs_identical_total": true
+   },
+   "speed_rerun": {
+    "file": "results_rerun/speed_lemonade_gemma.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 00:53:18 UTC",
+    "ended_utc": "2026-12-17 00:57:30 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      31,
+      31
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 16002.84,
+     "gguf_bytes": 16796017248,
+     "gtt_delta": 16610336768,
+     "gtt_delta_over_file": 0.989,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 54.675943387394035,
+    "prefill": 1504.4431617046655,
+    "ttft_p95": {
+     "1000": 0.8097385269938968,
+     "4000": 2.829521156003466,
+     "8000": 5.659526662013377
+    },
+    "ttft_p50": {
+     "1000": 0.7915369900074438,
+     "4000": 2.806682557995373,
+     "8000": 5.629340363004303
+    },
+    "peak_gtt_gb": 17.11,
+    "peak_host_gb": 29.69,
+    "load_s": 3.4,
+    "build": "b12973-59b716523",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "lemonade_launch": [
+     "~/rt/lemonade-state/cache/bin/llamacpp/vulkan/llama-server",
+     "-m",
+     "./models/gemma-4-26B-A4B-it-Q4_K_M.gguf",
+     "--ctx-size",
+     "32768",
+     "--port",
+     "8001",
+     "--jinja",
+     "--metrics",
+     "--parallel",
+     "1",
+     "-lv",
+     "4"
+    ],
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   }
+  },
+  {
+   "runtime": "llamacpp-vulkan-mtp",
+   "runtime_name": "llama.cpp Vulkan + MTP (supplementary)",
+   "model": "qwen38",
+   "model_name": "Qwen3.8-27B (thinking off)",
+   "speed": {
+    "file": "results/speed_llamacpp-vulkan-mtp_qwen38.json",
+    "status": "OK",
+    "started_utc": "2026-12-17 00:25:24 UTC",
+    "ended_utc": "2026-12-17 00:40:50 UTC",
+    "residency": {
+     "passed": true,
+     "offloaded": [
+      66,
+      66
+     ],
+     "cpu_model_buffer_mib": 0.0,
+     "device_model_buffer_mib": 15339.43,
+     "gguf_bytes": 16810714336,
+     "gtt_delta": 17675116544,
+     "gtt_delta_over_file": 1.051,
+     "rule": "PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size"
+    },
+    "decode": 23.061678345909918,
+    "prefill": 358.6154422576741,
+    "ttft_p95": {
+     "1000": 3.004191845000605,
+     "4000": 11.50314348199754,
+     "8000": 23.11466293799458
+    },
+    "ttft_p50": {
+     "1000": 2.9725233310018666,
+     "4000": 11.254455736496311,
+     "8000": 23.033047706005163
+    },
+    "peak_gtt_gb": 18.72,
+    "peak_host_gb": 31.13,
+    "load_s": 12.0,
+    "build": "b13385-451ada150",
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+    "launch": [
+     "~/rt/llamacpp-vulkan/llama-b13385/llama-server",
+     "-m",
+     "./models/Qwen3.8-27B-Q4_K_M.gguf",
+     "-c",
+     "32768",
+     "-ngl",
+     "999",
+     "-fa",
+     "on",
+     "-np",
+     "1",
+     "--jinja",
+     "-lv",
+     "4",
+     "--spec-type",
+     "draft-mtp",
+     "--host",
+     "127.0.0.1",
+     "--port",
+     "18082"
+    ],
+    "lemonade_launch": null,
+    "guard_events": [],
+    "live_before": {
+     "api_ps": [],
+     "runner_pids": []
+    },
+    "live_after": {
+     "api_ps": [],
+     "runner_pids": []
+    }
+   },
+   "quality_run": {
+    "status": "OK",
+    "started_utc": "2026-12-17 00:40:50 UTC",
+    "ended_utc": "2026-12-17 00:44:54 UTC",
+    "peak_gtt_gb": 18.29,
+    "guard_events": [],
+    "chat_template_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041"
+   },
+   "weights": [
+    {
+     "repo": "lmstudio-community/Qwen3.8-27B-GGUF",
+     "file": "Qwen3.8-27B-Q4_K_M.gguf",
+     "bytes": 16810714336,
+     "sha256": "e00082f779fa385cee8c68a3ec8833a75778cc87272240b942f74e0b8243e520"
+    }
+   ],
+   "quant": "Q4_K_M",
+   "weights_bytes": 16810714336,
+   "residency_excerpt": {
+    "speed": {
+     "path": "./residency/speed_llamacpp-vulkan-mtp_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --spec-type draft-mtp --host 127.0.0.1 --port 18082",
+      "0.00.610.675 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.361.970 I load_tensors: offloaded 66/66 layers to GPU",
+      "0.01.361.979 I load_tensors:      Vulkan0 model buffer size = 15339.43 MiB",
+      "0.01.361.980 I load_tensors:  Vulkan_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17693777920 (delta 17675116544 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15339.43, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 17693777920, \"gtt_delta\": 17675116544, \"gtt_delta_over_file\": 1.051, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    },
+    "quality": {
+     "path": "./residency/quality_llamacpp-vulkan-mtp_qwen38_a1.txt",
+     "excerpt": [
+      "# launch: ~/rt/llamacpp-vulkan/llama-b13385/llama-server -m ./models/Qwen3.8-27B-Q4_K_M.gguf -c 32768 -ngl 999 -fa on -np 1 --jinja -lv 4 --spec-type draft-mtp --host 127.0.0.1 --port 18082",
+      "0.00.517.858 I llama_prepare_model_devices: using device Vulkan0 (Radeon 8060S Graphics (RADV STRIX_HALO)) (0000:bd:00.0) - 100167 MiB free",
+      "0.01.252.751 I load_tensors: offloaded 66/66 layers to GPU",
+      "0.01.252.758 I load_tensors:      Vulkan0 model buffer size = 15339.43 MiB",
+      "0.01.252.759 I load_tensors:  Vulkan_Host model buffer size =   682.03 MiB",
+      "--- sysfs /sys/class/drm/card1/device/mem_info_gtt_used before load: 18661376 after load: 17693777920 (delta 17675116544 bytes; GGUF 16810714336 bytes)",
+      "# facts: {\"offloaded\": [66, 66], \"device_model_buffer_mib\": 15339.43, \"cpu_model_buffer_mib\": 0.0, \"gguf_bytes\": 16810714336, \"gtt_before\": 18661376, \"gtt_loaded\": 17693777920, \"gtt_delta\": 17675116544, \"gtt_delta_over_file\": 1.051, \"passed\": true, \"rule\": \"PASS needs: all layers offloaded (N/N), CPU model buffer < 1 GiB, and GTT growth >= 85% of the GGUF file size\"}"
+     ]
+    }
+   },
+   "status": "OK",
+   "quality": {
+    "accuracy": 30,
+    "tools": 20,
+    "truth": 20,
+    "honesty": 14,
+    "retrieval": 20,
+    "total": 104,
+    "hallucinations": 1,
+    "empty": 0,
+    "errors": 0,
+    "latency_mean_s": 2.16,
+    "runs": [
+     {
+      "run": 1,
+      "total": 104,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 2.21
+     },
+     {
+      "run": 2,
+      "total": 104,
+      "accuracy": 30,
+      "tools": 20,
+      "truth": 20,
+      "honesty": 14,
+      "retrieval": 20,
+      "hallucinations": 1,
+      "empty": 0,
+      "errors": 0,
+      "tool_valid": 9,
+      "tool_calls": 9,
+      "latency_mean_s": 2.1
+     }
+    ],
+    "tool_valid": 18,
+    "tool_calls": 18,
+    "runs_identical_total": true
+   },
+   "label": "Supplementary attribution cell: same llama.cpp Vulkan b13385 + --spec-type draft-mtp"
+  }
+ ],
+ "compat": {
+  "drop_in": false,
+  "summary": "NO as a drop-in. Through Lemonade's Ollama-compatible API with an unmodified copy of client.py (sha256 5fd48096...): generate, chat (neutral and soul prompt) and streaming all worked; a tool-bearing chat turn returned tool_calls: [] (Scout's call came back as text, same failure as the quality suite), and embeddings failed (POST /api/embed -> 404, nomic-embed-text not available in Lemonade).",
+  "tests": {
+   "generate_ping": {
+    "ok": true,
+    "s": 1.02
+   },
+   "chat_scout_neutral": {
+    "ok": true,
+    "s": 2.88,
+    "nonempty": true
+   },
+   "chat_scout_soul_prompt": {
+    "ok": true,
+    "s": 2.13,
+    "nonempty": true
+   },
+   "chat_scout_stream": {
+    "ok": true,
+    "s": 2.9,
+    "deltas": 52
+   },
+   "chat_scout_turn_tools": {
+    "ok": true,
+    "s": 5.03,
+    "tool_calls": [],
+    "done_reason": "stop"
+   },
+   "embed_texts_nomic": {
+    "ok": false,
+    "s": 0.0,
+    "error": "RuntimeError('POST http://127.0.0.1:18000/api/embed -> 404 {\"error\":\"model \\'nomic-embed-text\\' not found, try pulling it first\"}')"
+   }
+  },
+  "path": "./compat/compat_summary.json"
+ },
+ "run_order": [
+  {
+   "start": "12/16 02:22 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-vulkan",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 02:26 PM CST"
+  },
+  {
+   "start": "12/16 02:26 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-rocm",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 02:30 PM CST"
+  },
+  {
+   "start": "12/16 02:30 PM CST",
+   "phase": "speed",
+   "runtime": "lemonade",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 02:34 PM CST"
+  },
+  {
+   "start": "12/16 02:34 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 02:50 PM CST"
+  },
+  {
+   "start": "12/16 02:50 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 03:07 PM CST"
+  },
+  {
+   "start": "12/16 03:07 PM CST",
+   "phase": "speed",
+   "runtime": "lemonade",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 03:22 PM CST"
+  },
+  {
+   "start": "12/16 03:22 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-vulkan",
+   "model": "inkling",
+   "status": "OK",
+   "end": "12/16 03:31 PM CST"
+  },
+  {
+   "start": "12/16 03:31 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-rocm",
+   "model": "inkling",
+   "status": "OK",
+   "end": "12/16 03:40 PM CST"
+  },
+  {
+   "start": "12/16 03:40 PM CST",
+   "phase": "speed",
+   "runtime": "lemonade",
+   "model": "inkling",
+   "status": "OK",
+   "end": "12/16 03:48 PM CST"
+  },
+  {
+   "start": "12/16 03:48 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen4",
+   "status": "VOID_CPU_FALLBACK",
+   "end": "12/16 03:49 PM CST"
+  },
+  {
+   "start": "12/16 03:49 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen4",
+   "status": "VOID_CPU_FALLBACK",
+   "end": "12/16 03:49 PM CST"
+  },
+  {
+   "start": "12/16 03:49 PM CST",
+   "phase": "speed",
+   "runtime": "lemonade",
+   "model": "qwen4",
+   "status": "VOID_CPU_FALLBACK",
+   "end": "12/16 03:49 PM CST"
+  },
+  {
+   "start": "12/16 03:49 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-vulkan",
+   "model": "scout",
+   "status": "OK",
+   "end": "12/16 04:07 PM CST"
+  },
+  {
+   "start": "12/16 04:07 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-rocm",
+   "model": "scout",
+   "status": "OK",
+   "end": "12/16 04:22 PM CST"
+  },
+  {
+   "start": "12/16 04:22 PM CST",
+   "phase": "speed",
+   "runtime": "lemonade",
+   "model": "scout",
+   "status": "OK",
+   "end": "12/16 04:42 PM CST"
+  },
+  {
+   "start": "12/16 04:42 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-vulkan",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 04:44 PM CST"
+  },
+  {
+   "start": "12/16 04:44 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-rocm",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 04:46 PM CST"
+  },
+  {
+   "start": "12/16 04:46 PM CST",
+   "phase": "quality",
+   "runtime": "lemonade",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 04:48 PM CST"
+  },
+  {
+   "start": "12/16 04:48 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 04:55 PM CST"
+  },
+  {
+   "start": "12/16 04:55 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 05:01 PM CST"
+  },
+  {
+   "start": "12/16 05:01 PM CST",
+   "phase": "quality",
+   "runtime": "lemonade",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 05:05 PM CST"
+  },
+  {
+   "start": "12/16 05:05 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-vulkan",
+   "model": "inkling",
+   "status": "OK",
+   "end": "12/16 05:21 PM CST"
+  },
+  {
+   "start": "12/16 05:21 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-rocm",
+   "model": "inkling",
+   "status": "OK",
+   "end": "12/16 05:37 PM CST"
+  },
+  {
+   "start": "12/16 05:37 PM CST",
+   "phase": "quality",
+   "runtime": "lemonade",
+   "model": "inkling",
+   "status": "OK",
+   "end": "12/16 05:54 PM CST"
+  },
+  {
+   "start": "12/16 05:54 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen4",
+   "status": "VOID_CPU_FALLBACK",
+   "end": "12/16 05:55 PM CST"
+  },
+  {
+   "start": "12/16 05:55 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen4",
+   "status": "VOID_CPU_FALLBACK",
+   "end": "12/16 05:55 PM CST"
+  },
+  {
+   "start": "12/16 05:55 PM CST",
+   "phase": "quality",
+   "runtime": "lemonade",
+   "model": "qwen4",
+   "status": "VOID_CPU_FALLBACK",
+   "end": "12/16 05:55 PM CST"
+  },
+  {
+   "start": "12/16 05:55 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-vulkan",
+   "model": "scout",
+   "status": "OK",
+   "end": "12/16 06:04 PM CST"
+  },
+  {
+   "start": "12/16 06:04 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-rocm",
+   "model": "scout",
+   "status": "OK",
+   "end": "12/16 06:12 PM CST"
+  },
+  {
+   "start": "12/16 06:12 PM CST",
+   "phase": "quality",
+   "runtime": "lemonade",
+   "model": "scout",
+   "status": "OK",
+   "end": "12/16 06:23 PM CST"
+  },
+  {
+   "start": "12/16 06:25 PM CST",
+   "phase": "speed",
+   "runtime": "llamacpp-vulkan-mtp",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 06:40 PM CST"
+  },
+  {
+   "start": "12/16 06:40 PM CST",
+   "phase": "quality",
+   "runtime": "llamacpp-vulkan-mtp",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 06:44 PM CST"
+  },
+  {
+   "start": "12/16 06:44 PM CST",
+   "phase": "speed-rerun",
+   "runtime": "llamacpp-vulkan",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 06:49 PM CST"
+  },
+  {
+   "start": "12/16 06:49 PM CST",
+   "phase": "speed-rerun",
+   "runtime": "llamacpp-rocm",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 06:53 PM CST"
+  },
+  {
+   "start": "12/16 06:53 PM CST",
+   "phase": "speed-rerun",
+   "runtime": "lemonade",
+   "model": "gemma",
+   "status": "OK",
+   "end": "12/16 06:57 PM CST"
+  },
+  {
+   "start": "12/16 06:57 PM CST",
+   "phase": "speed-rerun",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 07:13 PM CST"
+  },
+  {
+   "start": "12/16 07:13 PM CST",
+   "phase": "speed-rerun",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 07:30 PM CST"
+  },
+  {
+   "start": "12/16 07:30 PM CST",
+   "phase": "speed-rerun",
+   "runtime": "lemonade",
+   "model": "qwen38",
+   "status": "OK",
+   "end": "12/16 07:45 PM CST"
+  },
+  {
+   "start": "12/16 07:48 PM CST",
+   "phase": "speed-amended",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen4",
+   "status": "OK",
+   "end": "12/16 07:54 PM CST"
+  },
+  {
+   "start": "12/16 07:54 PM CST",
+   "phase": "speed-amended",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen4",
+   "status": "OK",
+   "end": "12/16 07:59 PM CST"
+  },
+  {
+   "start": "12/16 07:59 PM CST",
+   "phase": "speed-amended",
+   "runtime": "lemonade",
+   "model": "qwen4",
+   "status": "OK",
+   "end": "12/16 08:05 PM CST"
+  },
+  {
+   "start": "12/16 08:05 PM CST",
+   "phase": "quality-amended",
+   "runtime": "llamacpp-vulkan",
+   "model": "qwen4",
+   "status": "OK",
+   "end": "12/16 08:07 PM CST"
+  },
+  {
+   "start": "12/16 08:07 PM CST",
+   "phase": "quality-amended",
+   "runtime": "llamacpp-rocm",
+   "model": "qwen4",
+   "status": "OK",
+   "end": "12/16 08:10 PM CST"
+  },
+  {
+   "start": "12/16 08:10 PM CST",
+   "phase": "quality-amended",
+   "runtime": "lemonade",
+   "model": "qwen4",
+   "status": "OK",
+   "end": "12/16 08:13 PM CST"
+  }
+ ],
+ "weights_note": "Same quant class (Q4_K_M; Inkling IQ4_NL) on every runtime, but the Ollama registry blobs and the Hugging Face GGUFs (ggml-org / lmstudio-community) are different files with different digests and sizes (e.g. Scout 67.44 GB Ollama blob vs 65.36 GB ggml-org GGUF). Ollama's peak-GTT figures come from the 12/15 method and are not strictly comparable to the sysfs peaks measured tonight."
+}
